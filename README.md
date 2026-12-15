@@ -1,6 +1,10 @@
-# Fabric Ledger Web — v0.5.0
+# Fabric Ledger Web — v0.5.1
 
 Local-first fabric inventory and sales PWA. This release consolidates the sales engine (v0.3), dashboard/reporting (v0.4) and backup/offline protection (v0.5). React, TypeScript, Vite, Ant Design, Dexie/IndexedDB and Workbox remain the foundation. No backend, account, remote database or per-length pricing.
+
+## v0.5.1 transaction hotfix
+
+Avoid empty sale-item writes on cancellation and retain Dexie write promises in the transaction context. The regression test checks revision pointers, restored stock, empty cancelled lines and duplicate cancellation rejection. No schema or dependency changes. Full CI verification remains required.
 
 ## Run
 

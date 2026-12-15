@@ -9,10 +9,12 @@ export function createSalesRepository(database: LedgerDatabase): SalesRepository
     itemsForRevision: id => saleItems.where('revisionId').equals(id).toArray(),
     getStock: id => inventoryItems.get(id), getTemplate: id => articleTemplates.get(id),
     movementsForStock: id => stockMovements.where('inventoryItemId').equals(id).toArray(),
-    async addSale(sale) { await sales.add(sale); }, async putSale(sale) { await sales.put(sale); },
-    async addRevision(revision) { await saleRevisions.add(revision); },
-    async addItems(items) { if (items.length) await saleItems.bulkAdd(items); },
-    async addMovement(movement) { await stockMovements.add(movement); },
+    // Keep write promises in Dexie's transaction context instead of wrapping them in native async functions.
+    addSale: sale => sales.add(sale).then(() => undefined),
+    putSale: sale => sales.put(sale).then(() => undefined),
+    addRevision: revision => saleRevisions.add(revision).then(() => undefined),
+    addItems: items => saleItems.bulkAdd(items).then(() => undefined),
+    addMovement: movement => stockMovements.add(movement).then(() => undefined),
   };
   return {
     snapshot: () => database.transaction('r', [sales, saleRevisions, saleItems], async () => ({ sales: await sales.toArray(), revisions: await saleRevisions.toArray(), items: await saleItems.toArray() })),

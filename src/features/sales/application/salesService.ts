@@ -42,7 +42,8 @@ export function createSalesService(repository: SalesRepository, uuid: () => stri
       }
       const sale: Sale = existing ? { ...existing, currentRevisionId: revision.id, updatedAt: stamp } : { id: command.saleId, currentRevisionId: revision.id, soldAt: stamp, createdAt: stamp, updatedAt: stamp };
       await tx.addRevision(revision);
-      await tx.addItems(nextItems);
+      // Cancellation has no article rows. Do not await a no-op inside the IDB transaction.
+      if (nextItems.length > 0) await tx.addItems(nextItems);
       if (existing) await tx.putSale(sale); else await tx.addSale(sale);
       return { saleId: sale.id, negativeStockIds };
     });

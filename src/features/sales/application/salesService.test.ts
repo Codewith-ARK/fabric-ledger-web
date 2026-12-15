@@ -45,8 +45,19 @@ describe('atomic sales and reconciliation', () => {
     await service.editSale({saleId:command.saleId,operationId:'rev-2',expectedRevisionId:'rev-1'},draft([{templateId:'dupatta',quantity:3}]));
     expect(await balance('a')).toBe(10_000_000); expect(await balance('b')).toBe(4_000_000);
     await service.cancelSale({saleId:command.saleId,operationId:'rev-3',expectedRevisionId:'rev-2'});
-    await expect(service.cancelSale({saleId:command.saleId,operationId:'rev-4',expectedRevisionId:'rev-3'})).rejects.toThrow();
-    expect(await balance('b')).toBe(10_000_000); expect((await view()).revision.status).toBe('CANCELLED'); expect(summarizeSales([await view()])).toEqual({count:0,revenueMinor:0,pieceCount:0});
+    await expect(service.cancelSale({saleId:command.saleId,operationId:'rev-4',expectedRevisionId:'rev-3'})).rejects.toThrow('This sale cannot be changed.');
+    expect(await balance('a')).toBe(10_000_000);
+    expect(await balance('b')).toBe(10_000_000);
+    const cancelled = await view();
+    expect(cancelled.sale.currentRevisionId).toBe('rev-3');
+    expect(cancelled.revision.status).toBe('CANCELLED');
+    expect(cancelled.items).toEqual([]);
+    expect(await database.saleRevisions.count()).toBe(3);
+    const movements = await database.stockMovements.where('saleRevisionId').equals('rev-3').toArray();
+    expect(movements).toHaveLength(1);
+    expect(movements[0]).toMatchObject({ inventoryItemId: 'b', type: 'CANCELLATION', deltaLengthUm: 6_000_000 });
+    expect(await database.stockMovements.where('saleRevisionId').equals('rev-4').count()).toBe(0);
+    expect(summarizeSales([cancelled])).toEqual({count:0,revenueMinor:0,pieceCount:0});
   });
   it('price-only edits produce no movement and reports use the current revision', async () => {
     await service.recordSale(command,draft([{templateId:'shirt',quantity:2}]));
