@@ -1,4 +1,4 @@
-# Fabric Ledger Web — v0.5.1
+# Fabric Ledger Web — v0.6.0
 
 Local-first fabric inventory and sales PWA. This release consolidates the sales engine (v0.3), dashboard/reporting (v0.4) and backup/offline protection (v0.5). React, TypeScript, Vite, Ant Design, Dexie/IndexedDB and Workbox remain the foundation. No backend, account, remote database or per-length pricing.
 
@@ -35,3 +35,7 @@ Run `npm run preview` after a successful build to test PWA behavior. Load online
 ## Limitations
 
 Single active merchant device. Browser storage can be cleared or evicted even when persistent storage is requested; initial install and updates need connectivity. Backup JSON is unencrypted; keep it private. Restore is full replacement, limited to 50 MB, and requires a compatible format. The last-export timestamp means a download was initiated, not that the file was saved safely. No cloud backup, authentication or synchronization. Do not enter live business data until CI, installed-device testing and a backup/restore drill pass. See `AGENTS.md` and `docs/ARCHITECTURE.md`.
+
+## v0.6.0 — UX refinement
+
+Global New sale FAB opens the sales editor directly, including from the Sales page itself. Article tiles add one piece per tap, with inline quantity controls and optional discount. Stock and sales secondary actions are grouped into overflow menus. Dashboard prioritizes daily sales. Date presets and single-stock template defaults reduce input. No data migration or new dependencies. Existing offline end-to-end test now uses role-based locators and the new FAB flow; full browser validation is still required.

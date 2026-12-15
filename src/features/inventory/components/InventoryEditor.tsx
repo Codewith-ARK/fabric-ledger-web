@@ -29,9 +29,11 @@ const TITLES: Record<Editor['kind'], string> = {
   'template-create': 'New article template', 'template-edit': 'Edit article template',
 };
 
-function initialValues(editor: Editor): Partial<Fields> {
+function initialValues(editor: Editor, items: InventoryRow[]): Partial<Fields> {
+  const active = items.filter(item => item.isActive);
   switch (editor.kind) {
     case 'stock-create': return { openingLength: 0 };
+    case 'template-create': return active.length === 1 ? { stockId: active[0]?.id } : {};
     case 'stock-rename': return { name: editor.item.name };
     case 'template-edit': return { name: editor.template.name, stockId: editor.template.inventoryItemId };
     case 'adjustment': return { direction: 'ADD' };
@@ -49,6 +51,14 @@ export function InventoryEditor({ editor, items, onClose, onSaved }: { editor: E
   const label = UNIT_LABELS[unit];
   const templateMode = editor.kind === 'template-create' || editor.kind === 'template-edit';
   const movementMode = editor.kind === 'restock' || editor.kind === 'adjustment';
+  const subtitles: Record<Editor['kind'], string> = {
+    'stock-create': 'Name the fabric and record what is on hand now.',
+    'stock-rename': 'The new name appears in stock, templates and history.',
+    restock: 'Add incoming fabric to the current balance.',
+    adjustment: 'Correct the balance after a count or correction.',
+    'template-create': 'Choose a fixed length for an article made from stock.',
+    'template-edit': 'Update the article name, stock or prescribed length.',
+  };
   async function submit(values: Fields) {
     if (busy.current) return;
     busy.current = true;
@@ -74,19 +84,21 @@ export function InventoryEditor({ editor, items, onClose, onSaved }: { editor: E
       setError(cause instanceof Error ? cause.message : 'Unable to save. Check local storage and try again.');
     } finally { busy.current = false; setSaving(false); }
   }
-  return <Modal open title={TITLES[editor.kind]} onCancel={() => { if (!busy.current) onClose(); }} onOk={() => form.submit()} okText="Save" confirmLoading={saving} cancelButtonProps={{ disabled: saving }} closable={!saving} maskClosable={!saving} keyboard={!saving}>
+  return <Modal open title={TITLES[editor.kind]} rootClassName="app-sheet" className="inventory-editor" width={520} centered
+    onCancel={() => { if (!busy.current) onClose(); }} onOk={() => form.submit()} okText="Save" confirmLoading={saving} cancelButtonProps={{ disabled: saving }} closable={!saving} maskClosable={!saving} keyboard={!saving}>
+    <p className="sheet-subtitle">{subtitles[editor.kind]}</p>
     {error && <Alert className="page-notice" type="error" showIcon message={error} />}
-    <Form<Fields> form={form} layout="vertical" initialValues={initialValues(editor)} onFinish={submit} disabled={saving}>
-      {!movementMode && <Form.Item name="name" label={templateMode ? 'Article name' : 'Stock name'} rules={[{ required: true, whitespace: true, max: MAX_NAME_LENGTH }]}><Input maxLength={MAX_NAME_LENGTH} placeholder={templateMode ? 'e.g. Shalwar' : 'e.g. Cotton fabric'} /></Form.Item>}
-      {editor.kind === 'stock-create' && <Form.Item name="openingLength" label={'Opening stock (' + label + ')'} rules={[{ required: true, type: 'number', min: 0 }]}><InputNumber min={0} className="full-width" /></Form.Item>}
+    <Form<Fields> form={form} layout="vertical" initialValues={initialValues(editor, items)} onFinish={submit} disabled={saving}>
+      {!movementMode && <Form.Item name="name" label={templateMode ? 'Article name' : 'Stock name'} rules={[{ required: true, whitespace: true, max: MAX_NAME_LENGTH }]}><Input size="large" maxLength={MAX_NAME_LENGTH} placeholder={templateMode ? 'e.g. Shalwar' : 'e.g. Cotton fabric'} /></Form.Item>}
+      {editor.kind === 'stock-create' && <Form.Item name="openingLength" label={'Opening stock (' + label + ')'} rules={[{ required: true, type: 'number', min: 0 }]} extra="Enter 0 if you will add fabric later."><InputNumber min={0} size="large" className="full-width" /></Form.Item>}
       {templateMode && <>
-        <Form.Item name="stockId" label="Fabric stock" rules={[{ required: true }]} extra="Multiple articles can use the same stock item."><Select virtual={false} showSearch optionFilterProp="label" options={items.filter(item => item.isActive).map(item => ({ value: item.id, label: item.name + ' (' + formatLength(item.balanceUm, unit) + ')' }))} /></Form.Item>
-        <Form.Item name="length" label={(editor.kind === 'template-edit' ? 'New prescribed length' : 'Prescribed length') + ' (' + label + ')'} rules={[{ required: editor.kind === 'template-create', type: 'number', min: 0 }]} extra={editor.kind === 'template-edit' ? 'Current length: ' + formatLength(editor.template.lengthUm, unit) + '. Leave blank to preserve the exact stored length.' : 'Fixed during sales; editable only here.'}><InputNumber min={0} className="full-width" /></Form.Item>
+        <Form.Item name="stockId" label="Fabric stock" rules={[{ required: true }]} extra="Multiple articles can use the same stock item."><Select size="large" virtual={false} showSearch optionFilterProp="label" options={items.filter(item => item.isActive).map(item => ({ value: item.id, label: item.name + ' (' + formatLength(item.balanceUm, unit) + ')' }))} /></Form.Item>
+        <Form.Item name="length" label={(editor.kind === 'template-edit' ? 'New prescribed length' : 'Prescribed length') + ' (' + label + ')'} rules={[{ required: editor.kind === 'template-create', type: 'number', min: 0 }]} extra={editor.kind === 'template-edit' ? 'Current length: ' + formatLength(editor.template.lengthUm, unit) + '. Leave blank to preserve the exact stored length.' : 'Fixed during sales; editable only here.'}><InputNumber min={0} size="large" className="full-width" /></Form.Item>
       </>}
       {movementMode && <>
-        <Alert className="page-notice" type="info" message={editor.item.name + ' · Current stock: ' + formatLength(editor.item.balanceUm, unit)} />
-        {editor.kind === 'adjustment' && <Form.Item name="direction" label="Adjustment" rules={[{ required: true }]}><Radio.Group options={[{ label: 'Add fabric', value: 'ADD' }, { label: 'Remove fabric', value: 'REMOVE' }]} /></Form.Item>}
-        <Form.Item name="amount" label={'Length (' + label + ')'} rules={[{ required: true, type: 'number', min: 0 }]}><InputNumber min={0} className="full-width" /></Form.Item>
+        <div className="sheet-context-row"><span>Current stock</span><strong>{editor.item.name} · {formatLength(editor.item.balanceUm, unit)}</strong></div>
+        {editor.kind === 'adjustment' && <Form.Item name="direction" label="Adjustment" rules={[{ required: true }]}><Radio.Group className="choice-group" optionType="button" buttonStyle="solid" options={[{ label: 'Add fabric', value: 'ADD' }, { label: 'Remove fabric', value: 'REMOVE' }]} /></Form.Item>}
+        <Form.Item name="amount" label={'Length (' + label + ')'} rules={[{ required: true, type: 'number', min: 0 }]}><InputNumber min={0} size="large" className="full-width" /></Form.Item>
         {editor.kind === 'adjustment' && <Form.Item name="reason" label="Reason" rules={[{ required: true, whitespace: true, max: MAX_REASON_LENGTH }]}><Input.TextArea maxLength={MAX_REASON_LENGTH} rows={3} placeholder="e.g. Physical count correction" /></Form.Item>}
       </>}
     </Form>

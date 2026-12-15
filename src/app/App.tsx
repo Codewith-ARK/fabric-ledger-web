@@ -1,6 +1,6 @@
-import { Alert, App as AntApp, Button, ConfigProvider, Result, Spin, theme } from 'antd';
+import { Alert, App as AntApp, Button, ConfigProvider, Result, Spin } from 'antd';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { preferencesRepository } from '../infrastructure/repositories/preferencesRepository';
 import { PreferencesContext } from './preferencesContext';
@@ -11,6 +11,8 @@ import { InventoryPage } from '../features/inventory/InventoryPage';
 import { SalesPage } from '../features/sales/SalesPage';
 import { PreferencesPage } from '../features/preferences/PreferencesPage';
 import { PwaStatus } from '../infrastructure/pwa/PwaStatus';
+import { buildTheme } from './theme';
+
 export function App() {
   const query = useLiveQuery(async () => {
     try { return { preferences: await preferencesRepository.get(), error: false }; }
@@ -25,10 +27,18 @@ export function App() {
   const preferences = query?.preferences;
   const selectedTheme = preferences?.theme ?? 'SYSTEM';
   const dark = selectedTheme === 'DARK' || (selectedTheme === 'SYSTEM' && systemDark);
-  return <ConfigProvider theme={{ algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm }}><AntApp><PreferencesContext.Provider value={preferences}>
-    {!query ? <div className="startup"><Spin size="large"/></div> : query.error ? <Result status="error" title="Local database unavailable" subTitle="Check browser storage permissions. Data has not been reset." extra={<Button onClick={() => window.location.reload()}>Retry</Button>}/> : <Shell><PwaStatus/>
-      {!preferences && <Alert className="page-notice" type="info" showIcon message="Set up your business in Preferences."/>}
-      <Routes><Route path={ROUTES.dashboard} element={<DashboardPage/>}/><Route path={ROUTES.inventory} element={<InventoryPage/>}/><Route path={ROUTES.sales} element={<SalesPage/>}/><Route path={ROUTES.preferences} element={<PreferencesPage/>}/><Route path="*" element={<Navigate to={ROUTES.dashboard} replace/>}/></Routes>
-    </Shell>}
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0E1615' : '#F4F1EA');
+  }, [dark]);
+  return <ConfigProvider theme={buildTheme(dark)}><AntApp><PreferencesContext.Provider value={preferences}>
+    {!query ? <div className="startup"><div className="startup-mark"><img src="/icons/icon.svg" alt="" width={44} height={44}/></div><Spin size="large"/><span>Opening your local ledger…</span></div>
+      : query.error ? <Result status="error" title="Local database unavailable" subTitle="Check browser storage permissions. Data has not been reset." extra={<Button type="primary" onClick={() => window.location.reload()}>Retry</Button>} />
+      : <Shell><PwaStatus/>
+        {!preferences && <Alert className="page-notice" type="info" showIcon message="Set up your business in Preferences." />}
+        <Routes><Route path={ROUTES.dashboard} element={<DashboardPage/>}/><Route path={ROUTES.inventory} element={<InventoryPage/>}/><Route path={ROUTES.sales} element={<SalesPage/>}/><Route path={ROUTES.preferences} element={<PreferencesPage/>}/><Route path="*" element={<Navigate to={ROUTES.dashboard} replace/>}/></Routes>
+      </Shell>}
   </PreferencesContext.Provider></AntApp></ConfigProvider>;
 }

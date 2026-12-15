@@ -33,3 +33,7 @@ InventoryRepository exposes an atomic write boundary and consistent snapshot rea
 - Reporting: use current revisions only, exclude cancelled sales, group dates by Asia/Karachi, keep canonical integer money and lengths. No price-per-length field.
 - Backup: snapshot all seven tables atomically, versioned JSON envelope, strict Zod shape checks, unique keys, referential checks, revision-chain and movement reconciliation validation before restore. Replace all tables in a single transaction; no partial restore. Manual backup only; no encryption or remote sync. Browser metadata for last export is nonessential.
 - Offline: unchanged manifest and Workbox caching policy; user-confirmed update activation guarded by active editors and writes in the current tab. Browser storage persistence request and weekly backup reminder. Playwright offline scenario in CI. Schema v1 is unchanged; no migration is necessary for this release. Real installed-device testing remains a release gate.
+
+## v0.6 UX layer
+
+The global FAB navigates to the same sales route with a new-sale query flag. The editor maintains a draft only; saving still calls the existing transactional sales service. No repository/schema changes. Existing article lines retain snapshots, whereas quick-add tiles always use current templates. UI shortcuts cannot bypass domain validation. The FAB is disabled while guarded forms or writes are active.
