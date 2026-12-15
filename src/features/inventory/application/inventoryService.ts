@@ -33,7 +33,7 @@ export type MovementInput = {
   reason?: string;
 };
 
-export function createInventoryService(repository: InventoryRepository, uuid = () => crypto.randomUUID(), now = () => new Date().toISOString()) {
+export function createInventoryService(repository: InventoryRepository, uuid: () => string = () => crypto.randomUUID(), now: () => string = () => new Date().toISOString()) {
   return {
     async createStock(input: { id: string; name: string; openingLength: number; unit: MeasurementUnit }) {
       const name = cleanName(input.name);
