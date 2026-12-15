@@ -1,0 +1,1 @@
+{"framework":"vite","installCommand":"npm install --no-audit --no-fund","buildCommand":"npm run validate","outputDirectory":"dist","rewrites":[{"source":"/(.*)","destination":"/index.html"}],"headers":[{"source":"/sw.js","headers":[{"key":"Cache-Control","value":"no-cache, no-store, must-revalidate"}]}]}
