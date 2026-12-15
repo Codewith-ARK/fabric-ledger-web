@@ -4,3 +4,6 @@ dist/
 *.tsbuildinfo
 coverage/
 .vercel/
+
+playwright-report/
+test-results/

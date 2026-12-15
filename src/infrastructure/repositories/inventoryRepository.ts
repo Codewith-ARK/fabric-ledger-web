@@ -1,3 +1,4 @@
+import { withActivity } from '../../core/activity';
 import type { InventoryRepository, InventoryTransaction } from '../../features/inventory/application/contracts';
 import { createInventoryService } from '../../features/inventory/application/inventoryService';
 import { db, type LedgerDatabase } from '../database/database';
@@ -22,7 +23,7 @@ export function createInventoryRepository(database: LedgerDatabase): InventoryRe
       templates: await articleTemplates.toArray(),
       movements: await stockMovements.toArray(),
     })),
-    write: operation => database.transaction('rw', [inventoryItems, articleTemplates, stockMovements], () => operation(transaction)),
+    write: operation => withActivity(() => database.transaction('rw', [inventoryItems, articleTemplates, stockMovements], () => operation(transaction))),
   };
 }
 

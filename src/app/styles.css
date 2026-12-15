@@ -28,3 +28,4 @@ body { margin: 0; min-width: 320px; }
   .ledger-list-main { flex-basis: 100%; }
   .ledger-list-actions .ant-btn { min-height: 44px; height: auto; }
 }
+.sale-line { display: flex; flex-direction: column; gap: 8px; padding-block: 8px; }

@@ -1,34 +1,33 @@
-# Fabric Ledger Web — v0.2.1
+# Fabric Ledger Web — v0.5.0
 
-Local-first fabric inventory and sales PWA. v0.2.0 adds physical fabric stock, opening balances, restock, signed adjustments, movement history, fixed-length templates with shared or independent stock, archiving/restoration and dashboard stock metrics. Existing v0.1 settings and records are preserved; no IndexedDB schema migration is required. Sales entry and revenue reporting remain pending v0.3/v0.4. Not ready for live business records until backup/restore and device testing are complete.
+Local-first fabric inventory and sales PWA. This release consolidates the sales engine (v0.3), dashboard/reporting (v0.4) and backup/offline protection (v0.5). React, TypeScript, Vite, Ant Design, Dexie/IndexedDB and Workbox remain the foundation. No backend, account, remote database or per-length pricing.
 
-## Inventory walkthrough
+## Run
 
-1. Save business preferences and choose meters or yards.
-2. In Inventory > Stock, create a fabric stock item with an optional opening balance (zero is valid).
-3. In Templates, create Shalwar, Dupatta or Shirt using actual merchant-prescribed lengths. Choose the same stock for shared fabric, or different stock items for independent fabric.
-4. Add stock or adjust recorded balances with a reason; negative balances remain visible. Review the Movements tab.
-5. Change the unit in Preferences and return to Inventory. Only display/input units change. When editing a template name or stock link, leave its new length blank to preserve the original canonical length.
-
-## Local development
-
-Node 22 is required.
+Node 22.x is required. Use npm for CI and Vercel. If merging into a checkout with a pnpm lockfile, regenerate it if you also use pnpm locally; do not use a stale frozen lockfile. GitHub Actions uploads its generated npm lockfile; commit it and switch to npm ci when reproducibility has been established.
 
 ```sh
 npm install
 npm run dev
 npm run validate
-npm run preview
+npx playwright install chromium
+npm run test:e2e
 ```
 
-To validate offline operation, use the production preview (not Vite dev mode), load once online, wait for the offline readiness message, disconnect and reload every route. On iOS install via Safari's Share > Add to Home Screen. Verify settings persist after reload and an offline relaunch.
+## Daily workflow
 
-## CI and deployment
+1. Configure business name and meters or yards in Preferences.
+2. Create fabric stock and article templates in Inventory. Multiple templates may reference the same physical stock. No fabricated records are seeded.
+3. Record a sale with one or more fixed-length articles, piece quantities, gross order price and discount. Negative stock is permitted with warnings. Historical lines keep their original stock and length when edited; remove and re-add a line to use a newer template. Cancellations restore the latest consumption once.
+4. Review daily revenue, sale count, piece count, stock discrepancies, and date-filtered sales. Cancelled sales are excluded from revenue. Revision history is retained.
+5. Export a JSON backup from Preferences. Keep a separate copy. Restore replaces, rather than merges, all seven tables after shape, reference and sale-ledger validation. Close other tabs before restoring.
 
-GitHub Actions runs on pushes and pull requests. It runs Vitest, strict TypeScript and the production build, checks PWA output, and uploads dist and the generated dependency lockfile. Vercel runs the same validation command before deployment. Commit the generated package-lock.json and change install commands to npm ci after the first successful install. A lockfile could not be generated in the initial development environment because npm registry connectivity was unavailable. Vercel/GitHub checks are independent; configure branch protections if required.
+## Release gates
 
-See AGENTS.md and docs/ARCHITECTURE.md. Browser data is not a backup. Do not enter live business data until backup/restore and real-device testing are complete.
+`npm run validate` runs Vitest and strict TypeScript plus Vite build. GitHub Actions checks manifest/service worker/icons and runs a Chromium mobile-viewport scenario exercising offline reload, sale creation/edit, backup and restoration. Vercel runs the validation command before deployment, independently of the browser test. Existing IndexedDB schema version 1 is unchanged; all seven tables were already reserved in v0.1. The only new development dependency is Playwright for browser validation.
 
-## v0.2.1 hotfix
+Run `npm run preview` after a successful build to test PWA behavior. Load online, wait for the service worker to control the app, then disconnect and reload. Verify installed Android Chrome and iOS Safari/home-screen apps on actual devices. Update notifications are user-controlled and blocked while this tab has open editors or pending writes; finish operations in other tabs before updating. The application uses local storage only for a nonessential backup reminder timestamp; business records are in IndexedDB.
 
-Fixes TS2345 in the inventory rollback test by explicitly declaring the injected ID generator as `() => string`. The production default remains `crypto.randomUUID()`. All 15 tests passed in v0.2.0 CI; the production build must be rerun after this fix. No database or dependency changes.
+## Limitations
+
+Single active merchant device. Browser storage can be cleared or evicted even when persistent storage is requested; initial install and updates need connectivity. Backup JSON is unencrypted; keep it private. Restore is full replacement, limited to 50 MB, and requires a compatible format. The last-export timestamp means a download was initiated, not that the file was saved safely. No cloud backup, authentication or synchronization. Do not enter live business data until CI, installed-device testing and a backup/restore drill pass. See `AGENTS.md` and `docs/ARCHITECTURE.md`.

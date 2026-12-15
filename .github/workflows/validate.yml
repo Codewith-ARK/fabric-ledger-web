@@ -7,8 +7,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   validate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,6 +30,16 @@ jobs:
           test -s dist/sw.js
           test -s dist/icons/icon-192.png
           test -s dist/icons/icon-512.png
+      - name: Install Chromium for offline integration test
+        run: npx playwright install --with-deps chromium
+      - name: Offline browser integration test
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-test-results
+          path: test-results
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: fabric-ledger-dist

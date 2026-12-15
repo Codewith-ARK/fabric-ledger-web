@@ -1,3 +1,4 @@
+import { useUpdateGuard } from '../../../shared/useUpdateGuard';
 import { Alert, Form, Input, InputNumber, Modal, Radio, Select } from 'antd';
 import { useRef, useState } from 'react';
 import { formatLength, UNIT_LABELS, type MeasurementUnit } from '../../../core/measurement';
@@ -39,6 +40,7 @@ function initialValues(editor: Editor): Partial<Fields> {
 }
 
 export function InventoryEditor({ editor, items, onClose, onSaved }: { editor: Editor; items: InventoryRow[]; onClose: () => void; onSaved: () => void }) {
+  useUpdateGuard(true);
   const [form] = Form.useForm<Fields>();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
@@ -78,7 +80,7 @@ export function InventoryEditor({ editor, items, onClose, onSaved }: { editor: E
       {!movementMode && <Form.Item name="name" label={templateMode ? 'Article name' : 'Stock name'} rules={[{ required: true, whitespace: true, max: MAX_NAME_LENGTH }]}><Input maxLength={MAX_NAME_LENGTH} placeholder={templateMode ? 'e.g. Shalwar' : 'e.g. Cotton fabric'} /></Form.Item>}
       {editor.kind === 'stock-create' && <Form.Item name="openingLength" label={'Opening stock (' + label + ')'} rules={[{ required: true, type: 'number', min: 0 }]}><InputNumber min={0} className="full-width" /></Form.Item>}
       {templateMode && <>
-        <Form.Item name="stockId" label="Fabric stock" rules={[{ required: true }]} extra="Multiple articles can use the same stock item."><Select showSearch optionFilterProp="label" options={items.filter(item => item.isActive).map(item => ({ value: item.id, label: item.name + ' (' + formatLength(item.balanceUm, unit) + ')' }))} /></Form.Item>
+        <Form.Item name="stockId" label="Fabric stock" rules={[{ required: true }]} extra="Multiple articles can use the same stock item."><Select virtual={false} showSearch optionFilterProp="label" options={items.filter(item => item.isActive).map(item => ({ value: item.id, label: item.name + ' (' + formatLength(item.balanceUm, unit) + ')' }))} /></Form.Item>
         <Form.Item name="length" label={(editor.kind === 'template-edit' ? 'New prescribed length' : 'Prescribed length') + ' (' + label + ')'} rules={[{ required: editor.kind === 'template-create', type: 'number', min: 0 }]} extra={editor.kind === 'template-edit' ? 'Current length: ' + formatLength(editor.template.lengthUm, unit) + '. Leave blank to preserve the exact stored length.' : 'Fixed during sales; editable only here.'}><InputNumber min={0} className="full-width" /></Form.Item>
       </>}
       {movementMode && <>
