@@ -1,6 +1,14 @@
-# Fabric Ledger Web — v0.1.0
+# Fabric Ledger Web — v0.2.0
 
-Local-first fabric inventory and sales PWA. Foundation milestone: responsive navigation, validated persistent business preferences, canonical measurement helpers, seven-table versioned IndexedDB schema, install manifest, service worker and update prompt. Inventory and sales are intentionally empty states until their domain engines are implemented. No sample transactions. Not ready for live business records.
+Local-first fabric inventory and sales PWA. v0.2.0 adds physical fabric stock, opening balances, restock, signed adjustments, movement history, fixed-length templates with shared or independent stock, archiving/restoration and dashboard stock metrics. Existing v0.1 settings and records are preserved; no IndexedDB schema migration is required. Sales entry and revenue reporting remain pending v0.3/v0.4. Not ready for live business records until backup/restore and device testing are complete.
+
+## Inventory walkthrough
+
+1. Save business preferences and choose meters or yards.
+2. In Inventory > Stock, create a fabric stock item with an optional opening balance (zero is valid).
+3. In Templates, create Shalwar, Dupatta or Shirt using actual merchant-prescribed lengths. Choose the same stock for shared fabric, or different stock items for independent fabric.
+4. Add stock or adjust recorded balances with a reason; negative balances remain visible. Review the Movements tab.
+5. Change the unit in Preferences and return to Inventory. Only display/input units change. When editing a template name or stock link, leave its new length blank to preserve the original canonical length.
 
 ## Local development
 

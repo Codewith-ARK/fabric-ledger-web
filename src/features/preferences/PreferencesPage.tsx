@@ -24,6 +24,6 @@ export function PreferencesPage() {
       <Form.Item label="Currency"><Typography.Text>{DEFAULT_CURRENCY}</Typography.Text></Form.Item>
       <Button type="primary" htmlType="submit" loading={saving}>Save preferences</Button>
     </Form></Card>
-    <Card title="Installation and data"><Space direction="vertical"><Typography.Text>Version {version} · Foundation</Typography.Text><Typography.Text>Use your browser’s Install app or Add to Home Screen option. On iOS, use Safari’s Share menu.</Typography.Text><Alert type="warning" showIcon message="Not for live business records yet" description="Backup and restore must be implemented before production use."/></Space></Card>
+    <Card title="Installation and data"><Space direction="vertical"><Typography.Text>Version {version} · Inventory and templates</Typography.Text><Typography.Text>Use your browser’s Install app or Add to Home Screen option. On iOS, use Safari’s Share menu.</Typography.Text><Alert type="warning" showIcon message="Not for live business records yet" description="Backup and restore must be implemented before production use."/></Space></Card>
   </Space>;
 }

@@ -11,6 +11,7 @@ describe('preferences persistence', () => {
     const repo = createPreferencesRepository(database);
     await savePreferences({ businessName: ' Test store ', measurementUnit: 'METER', theme: 'LIGHT' }, repo);
     database.close();
+    await database.open();
     expect((await repo.get())?.businessName).toBe('Test store');
     await savePreferences({ businessName: 'Test store', measurementUnit: 'YARD', theme: 'DARK' }, repo);
     expect(await database.preferences.count()).toBe(1);

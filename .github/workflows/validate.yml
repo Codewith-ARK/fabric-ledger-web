@@ -16,6 +16,11 @@ jobs:
           node-version-file: .nvmrc
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependency-lockfile
+          path: package-lock.json
+          if-no-files-found: error
       - name: Tests, typecheck and production build
         run: npm run validate
       - name: Verify PWA build
@@ -29,9 +34,4 @@ jobs:
         with:
           name: fabric-ledger-dist
           path: dist
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dependency-lockfile
-          path: package-lock.json
           if-no-files-found: error
