@@ -1,0 +1,40 @@
+/* v0.7 additions, using the existing warm linen / teal tokens. */
+.ledger-filters { display: grid; gap: 8px; margin-block: 8px 12px; }
+.record-link { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: start; width: 100%; padding: 0; }
+.record-link:hover { color: var(--app-primary); }
+.record-link:focus-visible { outline: 2px solid var(--app-focus); outline-offset: 3px; border-radius: 6px; }
+.sale-amount.record-link { width: auto; font-size: 20px; font-weight: 650; letter-spacing: -0.025em; color: var(--app-ink); min-height: var(--app-touch); }
+.discrepancy-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--app-touch); }
+.record-name.ant-btn { padding: 0; height: auto; min-height: var(--app-touch); text-align: start; white-space: normal; }
+.unified-article.order-line { display: flex; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.unified-article .order-line-copy { flex: 1 1 100px; }
+.unified-article.is-selected { border-color: var(--app-primary); background: var(--app-primary-soft); }
+.unified-article .quantity-controls { flex: none; }
+.unified-article .qty-input .ant-input-number-input { font-size: 16px; }
+.setup-steps { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 14px; }
+.setup-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.setup-steps li > div { display: grid; gap: 2px; }
+.setup-steps li > div > span { color: var(--app-muted); }
+.setup-step-icon { flex: none; width: 28px; height: 28px; display: grid; place-items: center; color: var(--app-primary); background: var(--app-primary-soft); border-radius: 50%; font-weight: 650; }
+.setup-step-status { font-size: 12px; }
+.revenue-chart { display: flex; gap: 4px; height: 128px; align-items: stretch; padding-block: 8px; }
+.revenue-column { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.revenue-track { position: relative; flex: 1; width: 100%; border-bottom: 1px solid var(--app-line); display: flex; align-items: flex-end; justify-content: center; }
+.revenue-bar { background: var(--app-primary); border-radius: 4px 4px 0 0; width: 70%; max-width: 32px; }
+.revenue-column > span { font-size: 10px; color: var(--app-muted); min-height: 15px; }
+.revenue-details summary { cursor: pointer; min-height: var(--app-touch); display: list-item; padding-block: 10px; color: var(--app-primary); }
+.revenue-table { width: 100%; border-collapse: collapse; text-align: left; }
+.revenue-table th, .revenue-table td { padding: 6px; border-bottom: 1px solid var(--app-line); }
+.receipt-panel { display: grid; gap: 12px; }
+.receipt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.backup-anchor { scroll-margin-top: calc(var(--app-topbar-h) + 20px); }
+@media (max-width: 1023.98px) {
+  .app-sheet .ant-modal-wrap { top: var(--app-visible-top, 0px); bottom: var(--app-keyboard-inset, 0px); }
+  .app-sheet .ant-modal-content { max-height: calc(var(--app-visible-height, 100dvh) - 12px - env(safe-area-inset-top)); }
+  .app-sheet .ant-modal-body { scroll-padding-block: 16px; }
+  .app-sheet input, .app-sheet textarea { font-size: 16px; }
+}
+@media (max-width: 359px) { .unified-article .order-line-copy { flex-basis: 100%; } }
+
+.recent-sales-list > li + li { border-top: 1px solid var(--app-line); }
+.recent-sales-list > li > .recent-sale-row { padding: 12px 0; min-height: var(--app-touch); }

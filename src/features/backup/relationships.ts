@@ -28,7 +28,11 @@ export function validateRelationships(data: LedgerSnapshot): void {
     assert(sales.has(revision.saleId), 'revision has no sale.');
     assert(revision.discountAmountMinor <= revision.orderAmountMinor, 'discount exceeds order amount.');
   }
-  for (const item of data.saleItems) assert(revisions.has(item.revisionId) && templates.has(item.templateId) && stocks.has(item.inventoryItemId), 'sale item has missing references.');
+  for (const item of data.saleItems) {
+    assert(revisions.has(item.revisionId) && stocks.has(item.inventoryItemId), 'sale item has missing references.');
+    if (item.templateId !== undefined) assert(templates.has(item.templateId), 'sale item has missing template.');
+    else assert(item.quantity === 1, 'fabric line quantity must be one.');
+  }
   const operations = new Set<string>();
   const saleMovementTypes = new Set(['SALE', 'RECONCILIATION', 'CANCELLATION']);
   for (const movement of data.stockMovements) {

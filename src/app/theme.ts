@@ -1,6 +1,6 @@
 import { theme, type ThemeConfig } from 'antd';
 
-const FONT_FAMILY = '"Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif';
+const FONT_FAMILY = '"Inter Variable", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
 /** Shared Ant Design tokens plus the app's warm linen / deep-teal palette. */
 export function buildTheme(dark: boolean): ThemeConfig {

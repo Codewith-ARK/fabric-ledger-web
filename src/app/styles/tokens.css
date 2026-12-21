@@ -1,0 +1,77 @@
+/* Fabric Ledger design system — mobile-first, Ant Design tokens, warm linen + deep teal. */
+:root {
+  --app-bg: #f4f1ea;
+  --app-surface: #fffdfa;
+  --app-surface-2: #f8f5ef;
+  --app-surface-3: #efeae1;
+  --app-ink: #182522;
+  --app-ink-2: #3b4b46;
+  --app-muted: #5e6c67;
+  --app-line: #e6e0d5;
+  --app-line-strong: #cfc6b8;
+  --app-primary: #0f5c54;
+  --app-primary-strong: #0a463f;
+  --app-primary-soft: rgba(15, 92, 84, 0.09);
+  --app-primary-soft-strong: rgba(15, 92, 84, 0.16);
+  --app-hero: #0f4c46;
+  --app-hero-2: #0a3934;
+  --app-hero-ink: #f8f4eb;
+  --app-hero-muted: rgba(248, 244, 235, 0.7);
+  --app-warm: #c0714a;
+  --app-danger: #b83a32;
+  --app-danger-soft: rgba(184, 58, 50, 0.1);
+  --app-warning: #a85a08;
+  --app-success: #277250;
+  --app-success-soft: rgba(46, 125, 91, 0.12);
+  --app-focus: #0f5c54;
+  --app-shadow-xs: 0 1px 2px rgba(24, 37, 34, 0.05);
+  --app-shadow-sm: 0 1px 2px rgba(24, 37, 34, 0.04), 0 10px 26px -20px rgba(24, 37, 34, 0.25);
+  --app-shadow-lg: 0 20px 48px -20px rgba(15, 35, 32, 0.32);
+  --app-topbar-h: 58px;
+  --app-nav-h: 68px;
+  --app-sidebar-w: 248px;
+  --app-content-max: 1160px;
+  --app-touch: 44px;
+  --app-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-theme='dark'] {
+  --app-bg: #0e1615;
+  --app-surface: #151f1d;
+  --app-surface-2: #1a2624;
+  --app-surface-3: #22302d;
+  --app-ink: #edf3ef;
+  --app-ink-2: #c9d6d1;
+  --app-muted: #9bada7;
+  --app-line: #263531;
+  --app-line-strong: #3a4c47;
+  --app-primary: #3eb3a3;
+  --app-primary-strong: #69cabc;
+  --app-primary-soft: rgba(62, 179, 163, 0.14);
+  --app-primary-soft-strong: rgba(62, 179, 163, 0.24);
+  --app-hero: #123f39;
+  --app-hero-2: #0e302c;
+  --app-hero-ink: #f4f8f5;
+  --app-hero-muted: rgba(244, 248, 245, 0.68);
+  --app-warm: #e0a174;
+  --app-danger: #f07a70;
+  --app-danger-soft: rgba(240, 122, 112, 0.14);
+  --app-warning: #e2a04a;
+  --app-success: #5cc08e;
+  --app-success-soft: rgba(92, 192, 142, 0.14);
+  --app-focus: #6cd3c4;
+  --app-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 28px -20px rgba(0, 0, 0, 0.65);
+  --app-shadow-lg: 0 24px 56px -20px rgba(0, 0, 0, 0.75);
+}
+* { box-sizing: border-box; }
+html { background: var(--app-bg); scroll-padding-bottom: calc(var(--app-nav-h) + 36px + env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-width: 320px; background: var(--app-bg); color: var(--app-ink); font-family: "Inter Variable", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; line-height: 1.5; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+p { text-wrap: pretty; }
+h1, h2, h3, h4 { text-wrap: balance; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+img { max-inline-size: 100%; block-size: auto; }
+:where(button, a, [tabindex]):focus-visible { outline: 2px solid var(--app-focus); outline-offset: 2px; }
+::selection { background: var(--app-primary-soft-strong); }
+.full-width { width: 100%; }
+.page-notice { margin-bottom: 14px; }
+

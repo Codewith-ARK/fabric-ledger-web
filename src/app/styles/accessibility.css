@@ -1,0 +1,14 @@
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .ant-btn:not(:disabled):hover, .ant-btn:not(:disabled):active { transform: none !important; }
+  .quick-sale-button.ant-btn { transform: translateX(-50%) !important; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .quick-sale-button.ant-btn { transform: none !important; }
+}
+@media (forced-colors: active) {
+  .connection-dot, .entity-stock-dot { border: 1px solid CanvasText; }
+  .mobile-nav-button.ant-btn.is-active { outline: 2px solid Highlight; }
+  .surface-card.ant-card, .entity-card, .sale-card, .callout-banner { border: 1px solid CanvasText; }
+}

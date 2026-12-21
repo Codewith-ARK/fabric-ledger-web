@@ -1,16 +1,21 @@
 import { checkedBalance } from '../../inventory/domain/rules';
 import type { Sale, SaleItem, SaleRevision } from './model';
 
-export interface DraftLine { templateId: string; quantity: number; originalLineId?: string }
+export interface DraftLine { templateId?: string; inventoryItemId?: string; lengthUm?: number; quantity: number; originalLineId?: string }
 export interface SaleDraft { lines: DraftLine[]; orderAmountMinor: number; discountAmountMinor: number }
 export interface SaleView { sale: Sale; revision: SaleRevision; items: SaleItem[] }
 
 export function validateDraft(draft: SaleDraft): void {
-  if (!draft.lines.length) throw new Error('Add at least one article.');
+  if (!draft.lines.length) throw new Error('Add an article or a fabric length.');
   if (!Number.isSafeInteger(draft.orderAmountMinor) || draft.orderAmountMinor < 0 || !Number.isSafeInteger(draft.discountAmountMinor) || draft.discountAmountMinor < 0 || draft.discountAmountMinor > draft.orderAmountMinor) throw new Error('Discount must be between zero and the order amount.');
   const originals = new Set<string>();
   for (const line of draft.lines) {
-    if (!line.templateId || !Number.isSafeInteger(line.quantity) || line.quantity < 1) throw new Error('Select an article and enter a positive whole quantity.');
+    if (!Number.isSafeInteger(line.quantity) || line.quantity < 1) throw new Error('Enter a positive whole quantity.');
+    if (line.templateId) {
+      if (line.inventoryItemId !== undefined || line.lengthUm !== undefined) throw new Error('Article length is fixed by its template.');
+    } else if (line.templateId !== undefined || !line.inventoryItemId || !Number.isSafeInteger(line.lengthUm) || (line.lengthUm ?? 0) <= 0 || line.quantity !== 1) {
+      throw new Error('Select fabric and enter a positive length.');
+    }
     if (line.originalLineId) {
       if (originals.has(line.originalLineId)) throw new Error('A historical line cannot be used twice.');
       originals.add(line.originalLineId);
@@ -36,7 +41,7 @@ export function reconcile(oldItems: readonly SaleItem[], newItems: readonly Sale
   return changes;
 }
 export function pieces(items: readonly SaleItem[]): number {
-  return checkedBalance(items.reduce((total, item) => total + BigInt(item.quantity), 0n));
+  return checkedBalance(items.reduce((total, item) => total + BigInt(item.templateId ? item.quantity : 0), 0n));
 }
 export function netAmount(revision: SaleRevision): number { return revision.orderAmountMinor - revision.discountAmountMinor; }
 export function currentSales(sales: Sale[], revisions: SaleRevision[], items: SaleItem[]): SaleView[] {
@@ -48,4 +53,8 @@ export function currentSales(sales: Sale[], revisions: SaleRevision[], items: Sa
     if (!revision || revision.saleId !== sale.id) throw new Error('A sale revision is missing.');
     return { sale, revision, items: lines.get(revision.id) ?? [] };
   }).sort((a, b) => b.sale.soldAt.localeCompare(a.sale.soldAt) || b.sale.id.localeCompare(a.sale.id));
+}
+
+export function fabricLength(items: readonly SaleItem[]): number {
+  return checkedBalance(items.reduce((total, item) => total + BigInt(item.templateId ? 0 : item.lengthUmSnapshot), 0n));
 }

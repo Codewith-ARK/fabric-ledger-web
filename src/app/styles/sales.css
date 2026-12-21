@@ -1,0 +1,44 @@
+/* Sales */
+.sales-filters { display: flex; flex-direction: column; gap: 10px; }
+.period-segmented.ant-segmented { padding: 4px; border-radius: 13px; border: 1px solid var(--app-line); }
+.period-segmented .ant-segmented-item { min-height: var(--app-touch); display: flex; align-items: center; justify-content: center; border-radius: 9px; font-weight: 600; }
+.period-segmented .ant-segmented-item-label { line-height: var(--app-touch); padding-inline: 8px; }
+.date-range-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; border: 1px solid var(--app-line); border-radius: 14px; background: var(--app-surface-2); }
+.field-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field-label { font-size: 13px; font-weight: 600; color: var(--app-ink); line-height: 1.35; }
+.date-range-panel .ant-input { min-height: var(--app-touch); width: 100%; }
+.date-clear-button.ant-btn { grid-column: 1 / -1; min-height: var(--app-touch); }
+.sales-alert { border-radius: 13px; }
+.sales-filters + .summary-strip, .sales-filters + .sales-alert { margin-top: 12px; }
+.summary-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.summary-metric { display: flex; flex-direction: column; gap: 2px; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--app-line); background: var(--app-surface-2); min-width: 0; }
+.summary-metric span { font-size: 11.5px; font-weight: 500; color: var(--app-muted); }
+.summary-metric strong { font-size: 20px; line-height: 1.2; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.summary-metric.is-primary { grid-column: 1 / -1; background: var(--app-primary-soft); border-color: transparent; }
+.summary-metric.is-primary strong { color: var(--app-primary); font-size: 23px; }
+.sales-list { margin-top: 16px; }
+.sales-list .ant-list-items { display: flex; flex-direction: column; gap: 10px; }
+.sale-list-item.ant-list-item { display: block; padding: 0; border: 0; }
+.sale-card { display: flex; flex-direction: column; gap: 7px; padding: 14px; border: 1px solid var(--app-line); border-radius: 16px; background: var(--app-surface); transition: border-color 0.16s var(--app-ease), box-shadow 0.16s var(--app-ease); }
+@media (hover: hover) { .sale-card:hover { border-color: var(--app-line-strong); box-shadow: var(--app-shadow-xs); } }
+.sale-card.is-cancelled { background: var(--app-surface-2); }
+.sale-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sale-amount-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.sale-amount { font-size: 20px; font-weight: 650; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
+.sale-card.is-cancelled .sale-amount { color: var(--app-muted); }
+.sale-meta-row { display: flex; flex-wrap: wrap; gap: 3px 6px; margin: 0; color: var(--app-muted); font-size: 12.5px; line-height: 1.45; }
+.sale-discount { margin: 0; color: var(--app-muted); font-size: 12px; }
+.sale-items-list, .revision-list { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.sale-items-list li { padding: 8px 10px; border-radius: 10px; background: var(--app-surface-2); color: var(--app-ink-2); font-size: 13.5px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
+.sale-cancelled-note { margin: 2px 0 0; font-size: 12.5px; color: var(--app-muted); }
+.sale-card-actions { display: flex; gap: 8px; margin-top: 4px; }
+.sale-card-actions .ant-btn { min-height: var(--app-touch); }
+.ant-list-pagination { margin-top: 16px; text-align: center; }
+.sheet-subtitle { margin: 0 0 14px; color: var(--app-muted); font-size: 13px; line-height: 1.5; }
+.revision-list { gap: 10px; margin: 0; }
+.revision-item { display: flex; flex-direction: column; gap: 4px; padding: 13px 14px; border: 1px solid var(--app-line); border-radius: 14px; background: var(--app-surface-2); }
+.revision-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.revision-head strong { font-size: 14.5px; font-weight: 650; }
+.revision-meta { color: var(--app-muted); font-size: 12.5px; }
+.revision-line { font-size: 13.5px; color: var(--app-ink-2); line-height: 1.45; overflow-wrap: anywhere; }
+

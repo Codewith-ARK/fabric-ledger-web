@@ -11,3 +11,8 @@ export function formatLength(value: number, unit: MeasurementUnit): string {
   if (!Number.isSafeInteger(value)) throw new RangeError('Invalid stored length');
   return new Intl.NumberFormat('en-PK', { maximumFractionDigits: DISPLAY_LENGTH_DECIMALS }).format(value / FACTORS[unit]) + ' ' + UNIT_LABELS[unit];
 }
+
+export function fromMicrometers(lengthUm: number, unit: MeasurementUnit): number {
+  if (!Number.isSafeInteger(lengthUm)) throw new RangeError('Invalid stored length.');
+  return lengthUm / FACTORS[unit];
+}

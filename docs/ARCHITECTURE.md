@@ -37,3 +37,11 @@ InventoryRepository exposes an atomic write boundary and consistent snapshot rea
 ## v0.6 UX layer
 
 The global FAB navigates to the same sales route with a new-sale query flag. The editor maintains a draft only; saving still calls the existing transactional sales service. No repository/schema changes. Existing article lines retain snapshots, whereas quick-add tiles always use current templates. UI shortcuts cannot bypass domain validation. The FAB is disabled while guarded forms or writes are active.
+
+## v0.7 presentation changes
+
+The sale draft hook separates UI state and checked preview calculations from rendering; the existing sales service remains the sole write path. A data router guards unsaved drafts. Setup progress is derived from persisted records. CSV and receipt exports are read-only. CSS is split at existing section boundaries with its original cascade preserved. The database schema and transaction services remain unchanged.
+
+## v0.8 direct fabric and shortcuts
+
+A sale item with no templateId is a raw fabric length: stock ID, canonical micrometers, quantity one. Article items still require their fixed template snapshots. Raw corrections change the length on the saved stock; replace the line to change stock. Both use the existing atomic reconciliation. Pieces count only template items. Existing IndexedDB records and schema are unchanged; backups export v2 and accept v1 only with template lines. No downgrade to older readers after recording raw fabric.

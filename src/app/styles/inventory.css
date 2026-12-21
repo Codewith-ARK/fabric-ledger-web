@@ -1,0 +1,54 @@
+/* Inventory */
+.inventory-card > .ant-card-body { padding-top: 10px; }
+.inventory-tabs .ant-tabs-nav { margin-bottom: 18px; }
+.inventory-tabs .ant-tabs-nav::before { border-bottom: 0; }
+.inventory-tabs .ant-tabs-nav-wrap { flex: 1; width: 100%; background: var(--app-surface-2); border: 1px solid var(--app-line); border-radius: 14px; padding: 4px; }
+.inventory-tabs.ant-tabs .ant-tabs-nav .ant-tabs-nav-list { display: grid !important; width: 100%; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+.inventory-tabs .ant-tabs-tab { width: 100%; min-width: 0; margin: 0 !important; padding: 0 !important; justify-content: center; border-radius: 10px; transition: background-color 0.16s var(--app-ease); }
+.inventory-tabs .ant-tabs-tab-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--app-touch); padding: 0 4px; text-align: center; }
+.inventory-tabs .ant-tabs-tab-active { background: var(--app-surface); box-shadow: var(--app-shadow-xs); }
+.inventory-tabs .ant-tabs-ink-bar { display: none; }
+.tab-label { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13.5px; font-weight: 600; }
+.tab-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--app-surface-3); color: var(--app-muted); font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.ant-tabs-tab-active .tab-count { background: var(--app-primary-soft); color: var(--app-primary); }
+.tab-panel { display: flex; flex-direction: column; gap: 14px; }
+.section-toolbar { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.section-toolbar-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.section-toolbar-copy strong { font-size: 14.5px; font-weight: 650; color: var(--app-ink); }
+.section-toolbar-copy span { font-size: 13px; color: var(--app-muted); line-height: 1.45; }
+.section-toolbar > .ant-btn { min-height: var(--app-touch); width: 100%; }
+.tab-alert { border-radius: 12px; }
+.entity-list .ant-list-items { display: flex; flex-direction: column; gap: 10px; }
+.entity-row.ant-list-item { display: block; padding: 0; border: 0; }
+.entity-card, .movement-row { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--app-line); border-radius: 15px; background: var(--app-surface); transition: border-color 0.16s var(--app-ease), box-shadow 0.16s var(--app-ease); }
+@media (hover: hover) { .entity-card:hover { border-color: var(--app-line-strong); box-shadow: var(--app-shadow-xs); } }
+.entity-card.is-archived { background: var(--app-surface-2); }
+.entity-card.is-archived .entity-name, .entity-card.is-archived .entity-balance { color: var(--app-muted); }
+.entity-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.entity-title-row { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
+.entity-name.ant-typography { font-size: 15.5px; font-weight: 650; letter-spacing: -0.01em; color: var(--app-ink); overflow-wrap: anywhere; }
+.entity-tags { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+.entity-tags .pill-tag:not([color]) { background: var(--app-surface-3); color: var(--app-muted); }
+.entity-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
+.entity-balance { font-size: 23px; line-height: 1.15; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--app-ink); }
+.entity-balance.is-negative { color: var(--app-danger); }
+.entity-sub { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--app-muted); overflow-wrap: anywhere; }
+.entity-measure { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--app-ink); }
+.entity-measure small { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--app-muted); margin-inline-start: 2px; }
+.entity-stock-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--app-warm); flex: none; }
+.entity-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.entity-actions > .ant-btn:not(.icon-button) { flex: 1; min-height: var(--app-touch); }
+.movement-panel { display: flex; flex-direction: column; gap: 12px; }
+.movement-filter .ant-select-selector { min-height: var(--app-touch); }
+.movement-row { gap: 10px 12px; display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: start; }
+.movement-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; font-size: 16px; grid-row: span 1; }
+.movement-icon.is-in { background: var(--app-success-soft); color: var(--app-success); }
+.movement-icon.is-out { background: var(--app-surface-3); color: var(--app-ink-2); }
+.movement-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.movement-copy .ant-typography { font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.movement-date { font-size: 12px; color: var(--app-muted); }
+.movement-reason { font-size: 13px; color: var(--app-ink-2); line-height: 1.45; overflow-wrap: anywhere; }
+.movement-delta { grid-column: 2; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; padding-bottom: 2px; }
+.movement-delta.is-in { color: var(--app-success); }
+.movement-delta.is-out { color: var(--app-danger); }
+

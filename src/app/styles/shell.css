@@ -1,0 +1,32 @@
+/* App shell */
+.app-shell { min-height: 100dvh; background: var(--app-bg); }
+.app-main { min-width: 0; background: var(--app-bg) !important; }
+.desktop-sidebar { display: none; }
+.topbar.ant-layout-header { position: sticky; top: 0; z-index: 20; height: calc(var(--app-topbar-h) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0; line-height: normal; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--app-surface) !important; border-bottom: 1px solid var(--app-line); }
+.topbar-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.topbar-mark { flex: none; border-radius: 9px; box-shadow: var(--app-shadow-xs); }
+.topbar-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.topbar-business { font-weight: 650; font-size: 14.5px; color: var(--app-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-context { font-size: 11.5px; color: var(--app-muted); font-weight: 500; letter-spacing: 0.01em; }
+.topbar-title { display: none; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; color: var(--app-ink); }
+.connection-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 10px; border-radius: 999px; background: var(--app-surface-2); border: 1px solid var(--app-line); color: var(--app-ink-2); font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.connection-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--app-muted); }
+.connection-chip.is-online .connection-dot { background: var(--app-success); box-shadow: 0 0 0 3px var(--app-success-soft); }
+.connection-chip.is-offline { color: var(--app-warning); border-color: var(--app-line-strong); background: var(--app-surface-2); }
+.connection-chip.is-offline .connection-dot { background: var(--app-warning); box-shadow: 0 0 0 3px rgba(178, 94, 9, 0.14); }
+.page-content { width: 100%; max-width: var(--app-content-max); margin-inline: auto; padding: 18px 16px calc(var(--app-nav-h) + 36px + env(safe-area-inset-bottom)); }
+.page-notice + .page-stack { margin-top: 0; }
+
+/* Mobile bottom navigation + centre primary action */
+.mobile-nav { position: fixed; inset: auto 0 0; z-index: 25; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; min-height: calc(var(--app-nav-h) + env(safe-area-inset-bottom)); padding: 6px 6px env(safe-area-inset-bottom); background: var(--app-surface); border-top: 1px solid var(--app-line); box-shadow: 0 -10px 28px -24px rgba(15, 35, 32, 0.45); }
+.mobile-nav-button.ant-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 54px; height: auto; padding: 6px 2px; border: 0; border-radius: 12px; color: var(--app-muted); font-size: 11px; font-weight: 600; line-height: 1.1; background: transparent; box-shadow: none; }
+.mobile-nav-button.ant-btn:hover { background: var(--app-surface-2) !important; color: var(--app-ink) !important; }
+.mobile-nav-button.ant-btn.is-active { color: var(--app-primary); background: var(--app-primary-soft); }
+.mobile-nav-button.ant-btn.is-active:hover { color: var(--app-primary) !important; background: var(--app-primary-soft) !important; }
+.mobile-nav-button .mobile-nav-icon { display: inline-flex; font-size: 20px; line-height: 1; }
+.mobile-nav-gap { display: block; }
+.quick-sale-button.ant-btn { position: fixed; z-index: 30; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 66px; height: 62px; padding: 4px 2px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 20px; font-size: 11px; font-weight: 650; line-height: 1.1; box-shadow: 0 12px 26px -10px rgba(15, 76, 70, 0.55); }
+[data-theme='dark'] .quick-sale-button.ant-btn { color: #06201d; border-color: rgba(0, 0, 0, 0.2); }
+.quick-sale-button .anticon { font-size: 19px; line-height: 1; }
+.quick-sale-button.ant-btn:not(:disabled):active { transform: translateX(-50%) translateY(1px) scale(0.98); }
+

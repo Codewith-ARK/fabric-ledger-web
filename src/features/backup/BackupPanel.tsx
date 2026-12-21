@@ -1,9 +1,9 @@
-import { Alert, App, Button, Card, Modal, Tag } from 'antd';
-import { CloudUploadOutlined, DatabaseOutlined, DownloadOutlined, SafetyCertificateOutlined, UploadOutlined } from '@ant-design/icons';
+import { Alert, App, Button, Card, Modal } from 'antd';
+import { DatabaseOutlined, DownloadOutlined, UploadOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
+import { CardTitle } from '../../shared/CardTitle';
 import { useEffect, useRef, useState } from 'react';
 import { backupService } from '../../infrastructure/repositories/backupRepository';
 import { useUpdateGuard } from '../../shared/useUpdateGuard';
-import { CardTitle } from '../../shared/CardTitle';
 import { BACKUP_MAX_BYTES, type LedgerBackup } from './model';
 import { backupDue, markExportInitiated, readLastExport, resetExportReminder } from './reminder';
 function download(text: string, name: string) {
@@ -50,35 +50,23 @@ export function BackupPanel() {
   }
   const due = backupDue(lastExport);
   const previewItems = preview ? [
-    { key: 'date', label: 'Backup date', value: new Date(preview.exportedAt).toLocaleString() },
-    { key: 'business', label: 'Business', value: preview.data.preferences[0]?.businessName ?? 'Not configured' },
-    { key: 'stock', label: 'Stock items', value: preview.data.inventoryItems.length },
-    { key: 'templates', label: 'Templates', value: preview.data.articleTemplates.length },
-    { key: 'sales', label: 'Sales', value: preview.data.sales.length },
-    { key: 'movements', label: 'Movements', value: preview.data.stockMovements.length },
+    { label: 'Backup date', value: new Date(preview.exportedAt).toLocaleString() },
+    { label: 'Business', value: preview.data.preferences[0]?.businessName ?? 'Not configured' },
+    { label: 'Fabric types', value: preview.data.inventoryItems.length },
+    { label: 'Articles', value: preview.data.articleTemplates.length },
+    { label: 'Sales', value: preview.data.sales.length },
+    { label: 'Stock changes', value: preview.data.stockMovements.length },
   ] : [];
-  return <Card className="surface-card backup-card" title={<CardTitle icon={<DatabaseOutlined />} title="Data backup and storage" subtitle="Keep a copy separate from this device" />}>
+  return <Card className="surface-card backup-card" title={<CardTitle icon={<DatabaseOutlined />} title="Backup and restore" subtitle="Keep your records safe" />}>
     <div className="backup-body">
-      <Alert type="warning" showIcon message="Your business data lives on this device" description="Browser data can be cleared or lost. Keep a separate backup file; persistent storage is not a substitute for backup." />
-      {due && <Alert type="info" showIcon message="Backup recommended" description="Export at least weekly and after significant transactions." />}
-      <div className="backup-facts">
-        <div className="backup-fact"><span className="backup-fact-label">Last export initiated</span><strong className="backup-fact-value">{lastExport ? new Date(lastExport).toLocaleString() : 'Never'}</strong></div>
-        <div className="backup-fact"><span className="backup-fact-label">Persistent storage</span><Tag bordered={false} className={`storage-pill${persistent === true ? ' is-granted' : ''}`}>{persistent === true ? 'Granted' : persistent === false ? 'Not granted' : 'Unavailable or unknown'}</Tag></div>
-      </div>
+      <p className="backup-note"><strong>{due ? 'Backup recommended' : 'Keep a safe copy'}</strong><span>Your records are saved on this device. Download a backup regularly and keep it somewhere safe.</span></p>
+      <div className="backup-facts"><div className="backup-fact"><span className="backup-fact-label">Last backup started</span><strong className="backup-fact-value">{lastExport ? new Date(lastExport).toLocaleString() : 'Never'}</strong></div></div>
       {error && <Alert type="error" showIcon message={error} />}
-      <div className="backup-actions">
-        <Button type="primary" icon={<DownloadOutlined aria-hidden="true" />} disabled={busy} loading={busy} onClick={() => { void exportFile(); }}>Export backup</Button>
-        <Button icon={<UploadOutlined aria-hidden="true" />} disabled={busy} onClick={() => fileInput.current?.click()}>Restore backup</Button>
-        <Button type="text" className="backup-persist" icon={<SafetyCertificateOutlined aria-hidden="true" />} disabled={busy || persistent === true || !navigator.storage?.persist} onClick={() => { void work(async () => { setPersistent(await navigator.storage.persist()); }); }}>Request persistent storage</Button>
-      </div>
+      <div className="backup-actions"><Button type="primary" icon={<DownloadOutlined />} disabled={busy} loading={busy} onClick={() => { void exportFile(); }}>Export backup</Button><Button icon={<UploadOutlined />} disabled={busy} onClick={() => fileInput.current?.click()}>Restore backup</Button></div>
+      <details className="storage-details"><summary>Advanced storage settings</summary><p>Storage protection: {persistent === true ? 'Enabled' : persistent === false ? 'Not enabled' : 'Unavailable or unknown'}. You still need a separate backup.</p><Button type="text" icon={<SafetyCertificateOutlined />} disabled={busy || persistent === true || !navigator.storage?.persist} onClick={() => { void work(async () => { setPersistent(await navigator.storage.persist()); }); }}>Protect local storage</Button></details>
       <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void chooseFile(file); }} />
-      <Modal open={!!preview} title="Replace local business records?" rootClassName="app-sheet" className="restore-modal" width={540} centered okText="Replace data" okButtonProps={{ danger: true }} confirmLoading={busy} cancelButtonProps={{ disabled: busy }} closable={!busy} maskClosable={false} onCancel={() => { if (!lock.current) setPreview(undefined); }} onOk={() => { void restore(); }}>
-        {preview && <div className="restore-preview">
-          <Alert type="warning" showIcon message="This replaces all local records, including preferences." description="Export the current data first. Close other tabs before restoring. This is not a merge." />
-          {error && <Alert type="error" showIcon message={error} />}
-          <div className="backup-preview-grid">{previewItems.map(item => <div key={item.key} className="backup-preview-item"><span>{item.label}</span><strong>{item.value}</strong></div>)}</div>
-          <p className="restore-note"><CloudUploadOutlined aria-hidden="true" /><span>Restoring replaces all seven local tables in one step.</span></p>
-        </div>}
+      <Modal open={!!preview} title="Restore this backup?" rootClassName="app-sheet" className="restore-modal" width={540} centered okText="Replace data" okButtonProps={{ danger: true }} confirmLoading={busy} cancelButtonProps={{ disabled: busy }} closable={!busy} maskClosable={false} onCancel={() => { if (!lock.current) setPreview(undefined); }} onOk={() => { void restore(); }}>
+        {preview && <div className="restore-preview"><Alert type="warning" showIcon message="This will replace your current records and settings." description="Export your current records first. Close other tabs before restoring. The two sets of records will not be combined." />{error && <Alert type="error" message={error} />}<div className="backup-preview-grid">{previewItems.map(item => <div key={item.label} className="backup-preview-item"><span>{item.label}</span><strong>{item.value}</strong></div>)}</div></div>}
       </Modal>
     </div>
   </Card>;

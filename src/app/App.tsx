@@ -1,4 +1,4 @@
-import { Alert, App as AntApp, Button, ConfigProvider, Result, Spin } from 'antd';
+import { App as AntApp, Button, ConfigProvider, Result, Spin } from 'antd';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
@@ -12,8 +12,10 @@ import { SalesPage } from '../features/sales/SalesPage';
 import { PreferencesPage } from '../features/preferences/PreferencesPage';
 import { PwaStatus } from '../infrastructure/pwa/PwaStatus';
 import { buildTheme } from './theme';
+import { useVisualViewport } from '../shared/useVisualViewport';
 
 export function App() {
+  useVisualViewport();
   const query = useLiveQuery(async () => {
     try { return { preferences: await preferencesRepository.get(), error: false }; }
     catch { return { preferences: undefined, error: true }; }
@@ -37,7 +39,7 @@ export function App() {
     {!query ? <div className="startup"><div className="startup-mark"><img src="/icons/icon.svg" alt="" width={44} height={44}/></div><Spin size="large"/><span>Opening your local ledger…</span></div>
       : query.error ? <Result status="error" title="Local database unavailable" subTitle="Check browser storage permissions. Data has not been reset." extra={<Button type="primary" onClick={() => window.location.reload()}>Retry</Button>} />
       : <Shell><PwaStatus/>
-        {!preferences && <Alert className="page-notice" type="info" showIcon message="Set up your business in Preferences." />}
+
         <Routes><Route path={ROUTES.dashboard} element={<DashboardPage/>}/><Route path={ROUTES.inventory} element={<InventoryPage/>}/><Route path={ROUTES.sales} element={<SalesPage/>}/><Route path={ROUTES.preferences} element={<PreferencesPage/>}/><Route path="*" element={<Navigate to={ROUTES.dashboard} replace/>}/></Routes>
       </Shell>}
   </PreferencesContext.Provider></AntApp></ConfigProvider>;

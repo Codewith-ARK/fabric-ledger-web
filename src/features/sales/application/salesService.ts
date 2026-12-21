@@ -62,11 +62,20 @@ async function resolveLines(tx: SalesTransaction, draft: SaleDraft, oldItems: Sa
     if (line.originalLineId) {
       const original = oldById.get(line.originalLineId);
       if (!original || original.templateId !== line.templateId) throw new Error('Historical article changed. Remove it and add the new article instead.');
-      result.push({ ...original, id: uuid(), revisionId, quantity: line.quantity });
-    } else {
+      if (original.templateId) {
+        result.push({ ...original, id: uuid(), revisionId, quantity: line.quantity });
+      } else {
+        if (original.inventoryItemId !== line.inventoryItemId || line.lengthUm === undefined) throw new Error('Remove and re-add fabric to change its stock.');
+        result.push({ ...original, id: uuid(), revisionId, lengthUmSnapshot: line.lengthUm, quantity: 1 });
+      }
+    } else if (line.templateId) {
       const template = await tx.getTemplate(line.templateId);
       if (!template?.isActive || !(await tx.getStock(template.inventoryItemId))?.isActive) throw new Error('Select an active article and fabric stock.');
       result.push({ id: uuid(), revisionId, templateId: template.id, inventoryItemId: template.inventoryItemId, articleNameSnapshot: template.name, lengthUmSnapshot: template.lengthUm, quantity: line.quantity });
+    } else {
+      const stock = line.inventoryItemId ? await tx.getStock(line.inventoryItemId) : undefined;
+      if (!stock?.isActive || line.lengthUm === undefined) throw new Error('Select active fabric and enter a length.');
+      result.push({ id: uuid(), revisionId, inventoryItemId: stock.id, articleNameSnapshot: stock.name, lengthUmSnapshot: line.lengthUm, quantity: 1 });
     }
   }
   return result;

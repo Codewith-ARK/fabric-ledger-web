@@ -1,4 +1,4 @@
-# Fabric Ledger Web — v0.6.0
+# Fabric Ledger Web — v0.8.0
 
 Local-first fabric inventory and sales PWA. This release consolidates the sales engine (v0.3), dashboard/reporting (v0.4) and backup/offline protection (v0.5). React, TypeScript, Vite, Ant Design, Dexie/IndexedDB and Workbox remain the foundation. No backend, account, remote database or per-length pricing.
 
@@ -39,3 +39,11 @@ Single active merchant device. Browser storage can be cleared or evicted even wh
 ## v0.6.0 — UX refinement
 
 Global New sale FAB opens the sales editor directly, including from the Sales page itself. Article tiles add one piece per tap, with inline quantity controls and optional discount. Stock and sales secondary actions are grouped into overflow menus. Dashboard prioritizes daily sales. Date presets and single-stock template defaults reduce input. No data migration or new dependencies. Existing offline end-to-end test now uses role-based locators and the new FAB flow; full browser validation is still required.
+
+## v0.7 usability
+
+Unified article quantities, guided setup, inventory search and status filters, dashboard periods and daily revenue chart, linked sale details, CSV and receipt export, draft guards and modular styles. Run `npm run validate` and `npm run test:e2e` after installing dependencies and Chromium. Actual iOS/Android keyboard and assistive technology testing remains required. No database schema changes.
+
+## v0.8 focused polish
+
+Inter is bundled locally; refresh the dependency lockfile. Neutral status text, equal desktop columns, compact preferences, article shortcut icons and direct fabric sales. Raw cloth is a stock-linked length (not a template), counts toward sales and revenue but not garment pieces. Existing rows remain compatible. Backup v2 accepts legacy v1 backups; do not downgrade after recording raw fabric. No new IndexedDB store or index. Run full CI and real-device tests.
