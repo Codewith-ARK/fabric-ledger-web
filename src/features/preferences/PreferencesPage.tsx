@@ -15,6 +15,8 @@ import { preferencesRepository } from '../../infrastructure/repositories/prefere
 import { savePreferences, type PreferencesInput } from './domain';
 import { version } from '../../../package.json';
 
+import { AccountActions } from '../../infrastructure/auth/AccountActions';
+
 export function PreferencesPage() {
   const existing = usePreferences(), location = useLocation(), navigate = useNavigate();
   const { message } = App.useApp();
@@ -36,7 +38,7 @@ export function PreferencesPage() {
   const business = existing?.businessName ?? 'Your business';
   return <div className="page-stack profile-page">
     <PageHeading title="Profile" description="Your business and app settings." />
-    <Card className="surface-card"><div className="profile-identity"><Avatar size={56}>{business.trim().split(/\s+/).slice(0, 2).map(word => word[0]?.toUpperCase()).join('')}</Avatar><div className="profile-identity-copy"><strong>{business}</strong><span className="field-hint">{existing ? 'Business profile · saved on this device' : 'Add your business name to get started.'}</span></div><Button icon={<EditOutlined />} onClick={() => { setShowPreferences(true); window.requestAnimationFrame(() => form.scrollToField('businessName', { focus: true })); }}>Edit</Button></div></Card>
+    <Card className="surface-card"><div className="profile-identity"><Avatar size={56}>{business.trim().split(/\s+/).slice(0, 2).map(word => word[0]?.toUpperCase()).join('')}</Avatar><div className="profile-identity-copy"><strong>{business}</strong><span className="field-hint">{existing ? 'Business profile · saved on this device' : 'Add your business name to get started.'}</span></div><Button icon={<EditOutlined />} onClick={() => { setShowPreferences(true); window.requestAnimationFrame(() => form.scrollToField('businessName', { focus: true })); }}>Edit</Button></div><AccountActions /></Card>
     <details className="profile-preferences" open={showPreferences} onToggle={e => setShowPreferences(e.currentTarget.open)}>
       <summary>Preferences</summary>
       <div className="prefs-grid">
@@ -52,7 +54,7 @@ export function PreferencesPage() {
           </Card>
           <div id="backup" className="backup-anchor"><BackupPanel /></div>
         </div>
-        <aside className="prefs-aside"><Card className="surface-card" title="Dashboard cards"><DashboardSettings /></Card><details className="advanced-preferences"><summary>About and installation</summary><Card className="surface-card about-card" title={<CardTitle icon={<MobileOutlined />} title="About this app" subtitle="Works without internet" />}><div className="about-version"><span>Version</span><strong>{version}</strong></div><ul className="info-list"><li><span className="info-icon"><DownloadOutlined /></span><div><strong>Install the app</strong><span>Use your browser’s Install app or Add to Home Screen option. On iPhone, use Safari’s Share menu.</span></div></li><li><span className="info-icon"><SafetyCertificateOutlined /></span><div><strong>Records on this device</strong><span>There is no account or cloud sync yet. Back up your records regularly.</span></div></li></ul><Alert type="warning" showIcon message="Test before using for real sales" description="Check offline use and backup recovery on your device." /></Card></details></aside>
+        <aside className="prefs-aside"><Card className="surface-card" title="Dashboard cards"><DashboardSettings /></Card><details className="advanced-preferences"><summary>About and installation</summary><Card className="surface-card about-card" title={<CardTitle icon={<MobileOutlined />} title="About this app" subtitle="Works without internet" />}><div className="about-version"><span>Version</span><strong>{version}</strong></div><ul className="info-list"><li><span className="info-icon"><DownloadOutlined /></span><div><strong>Install the app</strong><span>Use your browser’s Install app or Add to Home Screen option. On iPhone, use Safari’s Share menu.</span></div></li><li><span className="info-icon"><SafetyCertificateOutlined /></span><div><strong>Records on this device</strong><span>Records sync when connected. Keep a separate backup regularly.</span></div></li></ul><Alert type="warning" showIcon message="Test before using for real sales" description="Check offline use and backup recovery on your device." /></Card></details></aside>
       </div>
     </details>
   </div>;

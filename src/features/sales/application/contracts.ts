@@ -8,6 +8,7 @@ export interface SalesTransaction {
   itemsForRevision(id: string): Promise<SaleItem[]>;
   getStock(id: string): Promise<InventoryItem | undefined>;
   getTemplate(id: string): Promise<ArticleTemplate | undefined>;
+  balanceForStock?(id: string): Promise<number>;
   movementsForStock(id: string): Promise<StockMovement[]>;
   addSale(sale: Sale): Promise<void>;
   putSale(sale: Sale): Promise<void>;

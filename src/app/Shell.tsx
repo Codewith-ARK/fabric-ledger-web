@@ -14,10 +14,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const active = activeNavigation(location.pathname);
   const activeItem = NAVIGATION.find(item => item.key === active) ?? NAVIGATION[0]!;
   const preferences = usePreferences();
-  const [online, setOnline] = useState(navigator.onLine);
+  const [offlineBanner, setOfflineBanner] = useState(!navigator.onLine);
   const businessName = preferences?.businessName ?? APP_NAME;
   useEffect(() => {
-    const change = () => setOnline(navigator.onLine);
+    const change = () => setOfflineBanner(!navigator.onLine);
     window.addEventListener('online', change); window.addEventListener('offline', change);
     return () => { window.removeEventListener('online', change); window.removeEventListener('offline', change); };
   }, []);
@@ -50,9 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="topbar-copy"><span className="topbar-business">{businessName}</span><span className="topbar-context">{preferences ? activeItem.label : 'Set up your business'}</span></span>
         </div>
         <div className="topbar-title">{activeItem.label}</div>
-        <div className={`connection-chip ${online ? 'is-online' : 'is-offline'}`} role="status" aria-live="polite">
-          <span className="connection-dot" aria-hidden="true" /><span>{online ? 'Online' : 'Offline'}</span>
-        </div>
+        {offlineBanner && <div className="offline-banner" role="status">You're offline. Records are saved on this device.<Button type="text" aria-label="Dismiss offline notice" onClick={() => setOfflineBanner(false)}>×</Button></div>}
       </Layout.Header>
       <Layout.Content id="main-content" tabIndex={-1} className="page-content">{children}</Layout.Content>
     </Layout>

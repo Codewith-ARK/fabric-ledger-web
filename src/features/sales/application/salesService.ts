@@ -35,7 +35,7 @@ export function createSalesService(repository: SalesRepository, uuid: () => stri
       const kind: StockMovement['type'] = !draft ? 'CANCELLATION' : previous ? 'RECONCILIATION' : 'SALE';
       for (const [inventoryItemId, deltaLengthUm] of deltas) {
         if (!await tx.getStock(inventoryItemId)) throw new Error('Referenced fabric stock is missing.');
-        const current = calculateBalance(await tx.movementsForStock(inventoryItemId));
+        const current = tx.balanceForStock ? await tx.balanceForStock(inventoryItemId) : calculateBalance(await tx.movementsForStock(inventoryItemId));
         const next = checkedBalance(BigInt(current) + BigInt(deltaLengthUm));
         if (next < 0) negativeStockIds.push(inventoryItemId);
         await tx.addMovement({ id: uuid(), inventoryItemId, saleRevisionId: revision.id, type: kind, deltaLengthUm, operationId: command.operationId, createdAt: stamp });

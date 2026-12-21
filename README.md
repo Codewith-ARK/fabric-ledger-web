@@ -1,49 +1,33 @@
-# Fabric Ledger Web — v0.8.0
+# Fabric Ledger v0.10.0 — Neon integration
 
-Local-first fabric inventory and sales PWA. This release consolidates the sales engine (v0.3), dashboard/reporting (v0.4) and backup/offline protection (v0.5). React, TypeScript, Vite, Ant Design, Dexie/IndexedDB and Workbox remain the foundation. No backend, account, remote database or per-length pricing.
+Complete source based on the supplied local v0.9.1 checkout (including the supplied layout fixes). The existing local-first UI and domain services are preserved. This is an integration implementation, not a verified production deployment.
 
-## v0.5.1 transaction hotfix
+## Run and configure
 
-Avoid empty sale-item writes on cancellation and retain Dexie write promises in the transaction context. The regression test checks revision pointers, restored stock, empty cancelled lines and duplicate cancellation rejection. No schema or dependency changes. Full CI verification remains required.
+Node 22.x locally; Neon Functions uses its managed Node runtime. Install dependencies with `npm install` and run `npm run build` for static compilation and bundling only. `npm run dev` starts Vite. No install/build command connects to Neon or executes a migration. Existing tests are retained for reference; neither CI nor Vercel invokes them. The old pnpm lockfile was removed because new dependencies require regeneration. Commit a fresh package-lock.json after installation, or use `pnpm install --no-frozen-lockfile` and adopt one package manager consistently.
 
-## Run
+1. Export a JSON backup from your working v0.9.x application before upgrading. Keep the same browser origin and browser profile; IndexedDB is origin-scoped. Close other old application tabs. Do not downgrade after the local schema migration.
+2. In Neon, enable Managed Better Auth (email/password, desired email verification policy), add the Vercel production origin and local development origin to trusted origins. The supplied database host identifies AWS US East (N. Virginia), a supported Functions region. Confirm the exact branch before provisioning.
+3. Review `server/database/migrations/0001_initial.sql`. Run it once explicitly on the intended empty schema using Neon SQL Editor or `npm run db:migrate -- --apply` with `DATABASE_URL_UNPOOLED` in `.env.local`. This is the only migration command; do not run it in CI. It creates a new `fabric` schema; no old schema is dropped. For later schema changes add reviewed migrations, do not use `drizzle-kit push`.
+4. Install/link the current Neon CLI to your existing project and chosen branch (`neon link`, confirm branch). Set `ALLOWED_ORIGINS` in a local deployment env file, e.g. `http://localhost:5173,https://your-production-domain`. Run `neon deploy --env .env.local` explicitly after reviewing the configuration; it enables Auth and deploys `functions/api.ts` via `neon.ts`. Neon injects runtime database and Auth environment variables. No function is deployed automatically by GitHub Actions or Vercel.
+5. Set `VITE_NEON_AUTH_URL` to the Auth URL shown in the branch console, and `VITE_API_BASE_URL` to the deployed Function URL, without `/api/v1` suffix. Set them in Vercel and in `.env.local` for local development, then rebuild. Sign in online and choose Connect existing records (or Recover from cloud on an empty device). Do not use real business data until you have reviewed the integration.
 
-Node 22.x is required. Use npm for CI and Vercel. If merging into a checkout with a pnpm lockfile, regenerate it if you also use pnpm locally; do not use a stale frozen lockfile. GitHub Actions uploads its generated npm lockfile; commit it and switch to npm ci when reproducibility has been established.
+## Environment variables
 
-```sh
-npm install
-npm run dev
-npm run validate
-npx playwright install chromium
-npm run test:e2e
-```
+See `.env.example`. Your existing `DATABASE_URL` and `DATABASE_URL_UNPOOLED` names are used as supplied. The `PGHOST`, `PGHOST_UNPOOLED`, `PGUSER`, `PGDATABASE`, `PGPASSWORD` variables are unnecessary because the connection strings already contain the required information. `DATABASE_URL` is backend-only; `DATABASE_URL_UNPOOLED` is migration-only. Do not add them to any VITE_ variable. Vercel variables do not propagate to Neon Functions. The supplied connection may use the owner role; before a production pilot configure a restricted role and verify RLS (an owner/BYPASSRLS role is not a sufficient security boundary). Server-side owner/device filters are mandatory regardless of RLS. The Neon role configuration is not provisioned by this package.
 
-## Daily workflow
+## Architecture in one minute
 
-1. Configure business name and meters or yards in Preferences.
-2. Create fabric stock and article templates in Inventory. Multiple templates may reference the same physical stock. No fabricated records are seeded.
-3. Record a sale with one or more fixed-length articles, piece quantities, gross order price and discount. Negative stock is permitted with warnings. Historical lines keep their original stock and length when edited; remove and re-add a line to use a newer template. Cancellations restore the latest consumption once.
-4. Review daily revenue, sale count, piece count, stock discrepancies, and date-filtered sales. Cancelled sales are excluded from revenue. Revision history is retained.
-5. Export a JSON backup from Preferences. Keep a separate copy. Restore replaces, rather than merges, all seven tables after shape, reference and sale-ledger validation. Close other tabs before restoring.
+- `src/features/`: existing domain, application and presentation code. Local and cloud services import the same rules.
+- `src/infrastructure/repositories/`: IndexedDB adapters; exported write services queue the corresponding operation atomically.
+- `src/infrastructure/sync/`: command schema, local outbox, initialization and event-driven sync. `src/infrastructure/auth/`: auth gate, SDK and Profile account actions.
+- `functions/api.ts`: small HTTP boundary; `server/auth.ts`: JWT verification; `server/sync.ts`: owner-scoped bootstrap and operation replay; `server/database/`: Drizzle definitions, SQL migration and adapters. No public database CRUD endpoints.
+- `docs/ARCHITECTURE.md` and `AGENTS.md`: decisions and implementation limits.
 
-## Release gates
+## Behavior and limitations
 
-`npm run validate` runs Vitest and strict TypeScript plus Vite build. GitHub Actions checks manifest/service worker/icons and runs a Chromium mobile-viewport scenario exercising offline reload, sale creation/edit, backup and restoration. Vercel runs the validation command before deployment, independently of the browser test. Existing IndexedDB schema version 1 is unchanged; all seven tables were already reserved in v0.1. The only new development dependency is Playwright for browser validation.
+Routine UI reads stay local. Online writes first commit locally; queued commands are sent in batches (up to 20), retried safely, and acknowledged only after the cloud transaction commits. No idle polling. If a cloud service is down, the local queue remains. Sign-out locks the account on this browser, including offline; signing in again requires internet. Separate accounts must use separate browser profiles. Offline access cannot immediately observe remote revocation and is not encryption against someone with device access. The single writer device is bound at first import. Explicit cloud recovery onto an empty device replaces that binding, does not merge datasets, and cannot recover the old device's unsynced work. Export any old-device pending records before recovery. Routine incremental pull is unnecessary under this single-writer design; explicit full recovery is the only remote read-back workflow in this release. Concurrent editing is deliberately unsupported. Backups retain v1/v2 compatibility; restore explicitly replaces the business ledger locally then queues the same replacement for cloud replay. Very large imports/restores may exceed Neon request/response limits; they are rejected rather than silently truncated. Keep a local JSON backup in that situation.
 
-Run `npm run preview` after a successful build to test PWA behavior. Load online, wait for the service worker to control the app, then disconnect and reload. Verify installed Android Chrome and iOS Safari/home-screen apps on actual devices. Update notifications are user-controlled and blocked while this tab has open editors or pending writes; finish operations in other tabs before updating. The application uses local storage only for a nonessential backup reminder timestamp; business records are in IndexedDB.
+## Validation and costs
 
-## Limitations
-
-Single active merchant device. Browser storage can be cleared or evicted even when persistent storage is requested; initial install and updates need connectivity. Backup JSON is unencrypted; keep it private. Restore is full replacement, limited to 50 MB, and requires a compatible format. The last-export timestamp means a download was initiated, not that the file was saved safely. No cloud backup, authentication or synchronization. Do not enter live business data until CI, installed-device testing and a backup/restore drill pass. See `AGENTS.md` and `docs/ARCHITECTURE.md`.
-
-## v0.6.0 — UX refinement
-
-Global New sale FAB opens the sales editor directly, including from the Sales page itself. Article tiles add one piece per tap, with inline quantity controls and optional discount. Stock and sales secondary actions are grouped into overflow menus. Dashboard prioritizes daily sales. Date presets and single-stock template defaults reduce input. No data migration or new dependencies. Existing offline end-to-end test now uses role-based locators and the new FAB flow; full browser validation is still required.
-
-## v0.7 usability
-
-Unified article quantities, guided setup, inventory search and status filters, dashboard periods and daily revenue chart, linked sale details, CSV and receipt export, draft guards and modular styles. Run `npm run validate` and `npm run test:e2e` after installing dependencies and Chromium. Actual iOS/Android keyboard and assistive technology testing remains required. No database schema changes.
-
-## v0.8 focused polish
-
-Inter is bundled locally; refresh the dependency lockfile. Neutral status text, equal desktop columns, compact preferences, article shortcut icons and direct fabric sales. Raw cloth is a stock-linked length (not a template), counts toward sales and revenue but not garment pieces. Existing rows remain compatible. Backup v2 accepts legacy v1 backups; do not downgrade after recording raw fabric. No new IndexedDB store or index. Run full CI and real-device tests.
+This package was statically inspected only; dependency installation, full typecheck/build, managed Auth, Functions deployment, SQL execution, RLS and end-to-end sync are not verified against a running service. No database connections, mock calls, tests, benchmarks or load generation were made. GitHub Actions is build-only; no production secrets are passed and no tests or migrations execute. Free usage is a target, not a guarantee. Monitor Neon usage in the console. No paid resources are created by the source package. Vercel Hobby use is subject to its noncommercial terms.

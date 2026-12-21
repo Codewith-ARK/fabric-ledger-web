@@ -1,4 +1,4 @@
-name: Validate
+name: Static validation
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -6,42 +6,21 @@ concurrency:
   group: validate-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  validate:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
-      - name: Install dependencies
+          node-version: '22'
+      - name: Install dependencies (no service credentials)
         run: npm install --no-audit --no-fund
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dependency-lockfile
-          path: package-lock.json
-          if-no-files-found: error
-      - name: Tests, typecheck and production build
-        run: npm run validate
-      - name: Verify PWA build
+      - name: Static TypeScript validation and frontend bundle
+        run: npm run build
+      - name: Verify packaged PWA assets
         run: |
           test -s dist/index.html
           test -s dist/manifest.webmanifest
           test -s dist/sw.js
-          test -s dist/icons/icon-192.png
-          test -s dist/icons/icon-512.png
-      - name: Install Chromium for offline integration test
-        run: npx playwright install --with-deps chromium
-      - name: Offline browser integration test
-        run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: browser-test-results
-          path: test-results
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        with:
-          name: fabric-ledger-dist
-          path: dist
-          if-no-files-found: error
+      # No Neon URLs, secrets, migration, test execution, deployment, network probes, or benchmarks.

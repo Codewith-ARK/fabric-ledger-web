@@ -16,6 +16,7 @@ export interface InventoryTransaction {
   addTemplate(template: ArticleTemplate): Promise<void>;
   putTemplate(template: ArticleTemplate): Promise<void>;
   templatesForStock(id: string): Promise<ArticleTemplate[]>;
+  balanceForStock?(id: string): Promise<number>;
   movementsForStock(id: string): Promise<StockMovement[]>;
   movementForOperation(operationId: string, stockId: string): Promise<StockMovement | undefined>;
   addMovement(movement: StockMovement): Promise<void>;

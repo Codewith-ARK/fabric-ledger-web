@@ -18,7 +18,7 @@ async function appendMovement(tx: InventoryTransaction, movement: StockMovement)
     }
     return;
   }
-  const previous = calculateBalance(await tx.movementsForStock(movement.inventoryItemId));
+  const previous = tx.balanceForStock ? await tx.balanceForStock(movement.inventoryItemId) : calculateBalance(await tx.movementsForStock(movement.inventoryItemId));
   checkedBalance(BigInt(previous) + BigInt(movement.deltaLengthUm));
   await tx.addMovement(movement);
 }

@@ -34,7 +34,7 @@ export function consumption(items: readonly Pick<SaleItem, 'inventoryItemId' | '
 export function reconcile(oldItems: readonly SaleItem[], newItems: readonly SaleItem[]): Map<string, number> {
   const old = consumption(oldItems), next = consumption(newItems);
   const changes = new Map<string, number>();
-  for (const id of new Set([...old.keys(), ...next.keys()])) {
+  for (const id of [...new Set([...old.keys(), ...next.keys()])].sort()) {
     const delta = checkedBalance((old.get(id) ?? 0n) - (next.get(id) ?? 0n));
     if (delta) changes.set(id, delta);
   }

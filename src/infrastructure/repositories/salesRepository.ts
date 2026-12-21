@@ -1,8 +1,9 @@
+import { queueCommand } from '../sync/queue';
 import { withActivity } from '../../core/activity';
 import type { SalesRepository, SalesTransaction } from '../../features/sales/application/contracts';
 import { createSalesService } from '../../features/sales/application/salesService';
 import { db, type LedgerDatabase } from '../database/database';
-export function createSalesRepository(database: LedgerDatabase): SalesRepository {
+export function createSalesRepository(database: LedgerDatabase, insideTransaction = false): SalesRepository {
   const { sales, saleRevisions, saleItems, inventoryItems, articleTemplates, stockMovements } = database;
   const tx: SalesTransaction = {
     getSale: id => sales.get(id), getRevision: id => saleRevisions.get(id),
@@ -18,8 +19,13 @@ export function createSalesRepository(database: LedgerDatabase): SalesRepository
   };
   return {
     snapshot: () => database.transaction('r', [sales, saleRevisions, saleItems], async () => ({ sales: await sales.toArray(), revisions: await saleRevisions.toArray(), items: await saleItems.toArray() })),
-    write: operation => withActivity(() => database.transaction('rw', [sales, saleRevisions, saleItems, inventoryItems, articleTemplates, stockMovements], () => operation(tx))),
+    write: operation => insideTransaction ? operation(tx) : withActivity(() => database.transaction('rw', [sales, saleRevisions, saleItems, inventoryItems, articleTemplates, stockMovements], () => operation(tx))),
   };
 }
 export const salesRepository = createSalesRepository(db);
-export const salesService = createSalesService(salesRepository);
+const local = (clock: { uuid: () => string; now: () => string }) => createSalesService(createSalesRepository(db, true), clock.uuid, clock.now);
+export const salesService: ReturnType<typeof createSalesService> = {
+  recordSale: (identity, draft) => queueCommand({ kind: 'sale.create', identity, draft }, clock => local(clock).recordSale(identity, draft)),
+  editSale: (identity, draft) => queueCommand({ kind: 'sale.edit', identity, draft }, clock => local(clock).editSale(identity, draft)),
+  cancelSale: identity => queueCommand({ kind: 'sale.cancel', identity }, clock => local(clock).cancelSale(identity)),
+};

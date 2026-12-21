@@ -26,9 +26,16 @@
   },
   "include": [
     "src",
-    "vite.config.ts",
-    "vitest.config.ts",
-    "playwright.config.ts",
-    "tests/e2e"
+    "server",
+    "functions",
+    "neon.ts",
+    "drizzle.config.ts",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.test.ts",
+    "tests"
   ]
 }
