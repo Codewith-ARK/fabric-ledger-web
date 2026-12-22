@@ -7,6 +7,7 @@ import { version } from '../../package.json';
 import { NAVIGATION, activeNavigation } from './navigation';
 import { usePreferences } from './preferencesContext';
 import { QuickSaleButton } from '../shared/QuickSaleButton';
+import { AccountActions } from '../infrastructure/auth/AccountActions';
 
 export function Shell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -36,7 +37,6 @@ export function Shell({ children }: { children: ReactNode }) {
         <span className="brand-copy"><span className="brand-name">{APP_NAME}</span><span className="brand-sub">{preferences ? businessName : 'Local fabric ledger'}</span></span>
       </div>
       <div className="sidebar-cta-space" aria-hidden="true" />
-      <div className="sidebar-label">Workspace</div>
       <Menu mode="inline" selectedKeys={[active]} items={NAVIGATION} onClick={({ key }) => navigate(key)} className="sidebar-menu" />
       <div className="sidebar-footer">
         <span className="sidebar-local"><SafetyCertificateOutlined aria-hidden="true" /><span>Local-first · stored on this device</span></span>
@@ -50,6 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="topbar-copy"><span className="topbar-business">{businessName}</span><span className="topbar-context">{preferences ? activeItem.label : 'Set up your business'}</span></span>
         </div>
         <div className="topbar-title">{activeItem.label}</div>
+        <AccountActions compact />
         {offlineBanner && <div className="offline-banner" role="status">You're offline. Records are saved on this device.<Button type="text" aria-label="Dismiss offline notice" onClick={() => setOfflineBanner(false)}>×</Button></div>}
       </Layout.Header>
       <Layout.Content id="main-content" tabIndex={-1} className="page-content">{children}</Layout.Content>

@@ -1,6 +1,6 @@
 {
   "name": "fabric-ledger-web",
-  "version": "0.10.0",
+  "version": "0.10.6",
   "private": true,
   "type": "module",
   "engines": {

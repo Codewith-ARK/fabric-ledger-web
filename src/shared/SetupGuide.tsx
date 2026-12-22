@@ -1,18 +1,37 @@
 import { Button, Card } from 'antd';
-import { CheckCircleOutlined, RocketOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, CheckCircleFilled, ShopOutlined, InboxOutlined, RocketOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../app/navigation';
-import { CardTitle } from './CardTitle';
-export function SetupGuide({ configured, stockReady }: { configured: boolean; stockReady: boolean; }) {
+import './setupGuide.css';
+
+export function SetupGuide({ configured, stockReady }: { configured: boolean; stockReady: boolean }) {
   const navigate = useNavigate();
   const steps = [
-    { label: 'Business details', help: 'Business name and measurement unit.', done: configured, path: ROUTES.preferences + '?setup=1', action: 'Set up business' },
-    { label: 'Fabric stock', help: 'Name your fabric and enter how much you have.', done: stockReady, path: ROUTES.inventory + '?tab=stock&setup=1', action: 'Set up stock' },
+    { label:'Business details', help:'Name and measurement unit', icon:<ShopOutlined/>, done:configured, path:ROUTES.preferences + '?setup=1', action:'Set up business' },
+    { label:'Add your first fabric', help:'Get your inventory ready', icon:<InboxOutlined/>, done:stockReady, path:ROUTES.inventory + '?tab=stock&setup=1', action:'Add fabric' },
   ];
-  const next = steps.find(s => !s.done);
+  const next = steps.find(step => !step.done);
   if (!next) return null;
-  return <Card className="surface-card" title={<CardTitle icon={<RocketOutlined />} title="Get started" subtitle={`${steps.filter(s => s.done).length} of ${steps.length} steps complete`} />}>
-    <ol className="setup-steps">{steps.map((step, i) => <li key={step.label}><span className="setup-step-icon" aria-hidden="true">{step.done ? <CheckCircleOutlined /> : i + 1}</span><div><strong>{step.label}</strong><span>{step.help}</span><span className="setup-step-status">{step.done ? 'Complete' : step === next ? 'Next' : 'Pending'}</span></div></li>)}</ol>
-    <Button type="primary" onClick={() => navigate(next.path)}>{next.action}</Button>
+  const completed = steps.filter(step => step.done).length;
+  return <Card className="setup-welcome" aria-labelledby="setup-welcome-title">
+    <div className="setup-welcome-top">
+      <span className="setup-welcome-icon" aria-hidden="true"><RocketOutlined/></span>
+      <span className="setup-welcome-count">{completed} of {steps.length} completed</span>
+    </div>
+    <div className="setup-welcome-copy">
+      <h2 id="setup-welcome-title">Let's get you started.</h2>
+      <p>Set up your business and add your first fabric to start recording sales.</p>
+    </div>
+    <div className="setup-welcome-progress" role="progressbar" aria-label="Business setup" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={completed}>
+      {steps.map(step => <span key={step.label} data-complete={step.done} />)}
+    </div>
+    <ol className="setup-welcome-steps">
+      {steps.map(step => <li key={step.label}>
+        <span className="setup-welcome-step-icon" aria-hidden="true">{step.icon}</span>
+        <div className="setup-welcome-step-copy"><strong>{step.label}</strong><span>{step.help}</span></div>
+        <span className="setup-welcome-step-state" aria-label={step.done ? 'Completed' : 'Not completed'}>{step.done ? <CheckCircleFilled/> : <span className="setup-welcome-circle"/>}</span>
+      </li>)}
+    </ol>
+    <Button className="setup-welcome-action" type="primary" block onClick={() => navigate(next.path)}>{next.action} <ArrowRightOutlined aria-hidden="true"/></Button>
   </Card>;
 }

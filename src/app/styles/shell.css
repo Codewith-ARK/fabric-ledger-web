@@ -33,3 +33,12 @@
 
 .offline-banner { position:absolute; inset:0; padding:env(safe-area-inset-top) 12px 0; background:var(--app-surface-2); color:var(--app-ink-2); display:flex; align-items:center; justify-content:center; gap:12px; font-size:13px; line-height:1.3; z-index:1; }
 .offline-banner .ant-btn { flex:none; min-width:44px; min-height:44px; }
+
+/* The same visible account action on desktop and mobile. */
+.nav-account-action { display: inline-flex; flex: none; }
+.nav-sign-out.ant-btn { flex: none; min-height: 44px; padding-inline: 10px; font-size: 13px; font-weight: 550; white-space: nowrap; }
+.account-actions { margin-top: 16px; display: grid; gap: 10px; }
+@media (max-width: 359px) {
+  .nav-sign-out.ant-btn { padding-inline: 8px; font-size: 12px; }
+  .topbar.ant-layout-header { gap: 6px; }
+}

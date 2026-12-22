@@ -60,7 +60,7 @@ export function repositories(tx: DatabaseTransaction, businessId: string) {
   return {inventory,sales:saleRepo,savePreferences};
 }
 
-// Full reads and replacement are reserved for explicit import/restore, never routine sync.
+// Full reads and replacement are reserved for first sign-in recovery and import/restore, never routine sync.
 export async function readSnapshot(tx: DatabaseTransaction, businessId: string): Promise<LedgerSnapshot> {
   const repos = repositories(tx,businessId);
   const stock = await repos.inventory.snapshot(), orders = await repos.sales.snapshot();

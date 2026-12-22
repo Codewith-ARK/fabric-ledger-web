@@ -52,3 +52,19 @@
 .movement-delta.is-in { color: var(--app-success); }
 .movement-delta.is-out { color: var(--app-danger); }
 
+
+/* Desktop tables use the existing Ant Design theme. Mobile retains touch-friendly cards. */
+.inventory-data-table { min-width: 0; }
+.inventory-data-table .ant-table-cell { vertical-align: middle; overflow-wrap: anywhere; }
+.inventory-data-table .ant-table-thead > tr > th { font-size: 12px; font-weight: 650; color: var(--app-muted); background: var(--app-surface-2); }
+.inventory-data-table .ant-table-tbody > tr > td { padding-block: 10px; }
+.inventory-data-table .entity-title-row { align-items: center; }
+.inventory-data-table .entity-balance, .inventory-data-table .entity-measure { font-size: 15px; letter-spacing: 0; }
+.inventory-data-table .entity-actions { justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+.inventory-data-table .entity-actions > .ant-btn { flex: none; }
+.inventory-data-table .entity-title-row .record-name { max-width: 100%; overflow-wrap: anywhere; }
+.inventory-data-table .inventory-archived-row > td { color: var(--app-muted); }
+.inventory-data-table .inventory-archived-row .entity-name, .inventory-data-table .inventory-archived-row .entity-balance:not(.is-negative) { color: var(--app-muted); }
+.inventory-movement-type { display: flex; align-items: center; gap: 8px; }
+.inventory-movement-type .movement-icon { width: 30px; height: 30px; border-radius: 8px; flex: 0 0 30px; font-size: 14px; }
+.inventory-data-table .movement-delta { white-space: normal; font-size: 14px; }

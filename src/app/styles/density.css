@@ -1,0 +1,58 @@
+/* Presentation only. Keep native Ant Design controls and the existing palette. */
+.sidebar-menu.ant-menu .ant-menu-item .ant-menu-item-icon,
+.sidebar-menu.ant-menu .ant-menu-item > .anticon { font-size: 20px; min-width: 20px; flex: 0 0 20px; line-height: 1; }
+.sidebar-menu.ant-menu .ant-menu-item:not(.ant-menu-item-selected) .ant-menu-item-icon { color: var(--app-ink-2); }
+.sidebar-menu.ant-menu .ant-menu-item-selected .ant-menu-item-icon { color: var(--app-primary); }
+.mobile-nav .mobile-nav-icon { font-size: 23px; }
+.mobile-nav .mobile-nav-icon .anticon, .card-title-icon .anticon,
+.profile-page .profile-option-icon .anticon { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.card-title-icon, .profile-page .profile-option-icon { font-size: 20px; }
+.profile-page .profile-option-icon { color: var(--app-ink-2); }
+.profile-page .profile-option-chevron.anticon { font-size: 15px; color: var(--app-ink-2); }
+.inventory-page .entity-actions .ant-btn .anticon { font-size: 17px; }
+.inventory-page .entity-actions .icon-button .anticon { font-size: 20px; }
+/* The primary tabs are navigation, not full-width segmented input controls. */
+.inventory-page .inventory-tabs .ant-tabs-nav { margin-bottom: 16px; }
+.inventory-page .inventory-tabs .ant-tabs-nav::before { border-bottom: 1px solid var(--app-line); }
+.inventory-page .inventory-tabs .ant-tabs-nav-wrap { background: transparent; border: 0; border-radius: 0; padding: 0; }
+.inventory-page .inventory-tabs.ant-tabs .ant-tabs-nav .ant-tabs-nav-list { gap: 0; }
+.inventory-page .inventory-tabs .ant-tabs-tab { position: relative; border-radius: 0; }
+.inventory-page .inventory-tabs .ant-tabs-tab-active { background: transparent; box-shadow: none; }
+.inventory-page .inventory-tabs .ant-tabs-tab-active::after { content: ''; position: absolute; height: 2px; inset-inline: 0; bottom: 0; background: var(--app-primary); border-radius: 2px 2px 0 0; pointer-events: none; }
+.inventory-page .inventory-tabs .ant-tabs-tab-active .ant-tabs-tab-btn { color: var(--app-primary); }
+.inventory-page .inventory-tabs .tab-label { font-weight: 600; }
+.inventory-page .inventory-tabs .tab-count { background: transparent; color: var(--app-muted); min-width: auto; padding: 0; }
+.inventory-page .inventory-tabs .ant-tabs-tab-active .tab-count { color: var(--app-primary); }
+/* Use available width efficiently: compact toolbar, native table rows, no giant controls. */
+@media (min-width: 992px) {
+  .inventory-page { width: 100%; max-width: 1120px; margin-inline: auto; }
+  .inventory-page .inventory-card > .ant-card-body { padding: 8px 18px 16px; }
+  .inventory-page .inventory-tabs.ant-tabs .ant-tabs-nav .ant-tabs-nav-list { display: flex !important; width: auto; gap: 24px; }
+  .inventory-page .inventory-tabs .ant-tabs-tab { width: auto; flex: none; }
+  .inventory-page .inventory-tabs .ant-tabs-tab-btn { width: auto; min-height: 46px; padding-inline: 4px; }
+  .inventory-page .tab-panel { gap: 10px; }
+  .inventory-page .section-toolbar > .ant-btn { min-height: 38px; height: 38px; }
+  .inventory-page .ledger-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block: 2px 6px; }
+  .inventory-page .ledger-filters > .ant-input-affix-wrapper { flex: 1 1 220px; max-width: 340px; min-width: 180px; }
+  .inventory-page .ledger-filters > .ant-segmented { flex: 0 1 auto; width: auto; max-width: 100%; }
+  .inventory-page .ledger-filters .ant-segmented-item { flex: 0 1 auto; }
+  .inventory-page .ledger-filters .ant-segmented-item-label { padding-inline: 12px; }
+  .inventory-page .movement-filter { max-width: 340px; }
+  .inventory-page .inventory-data-table .ant-table-thead > tr > th { font-size: 12.5px; padding: 10px 12px; white-space: normal; }
+  .inventory-page .inventory-data-table .ant-table-tbody > tr > td { padding: 7px 12px; font-size: 13.5px; }
+  .inventory-page .inventory-data-table .entity-actions { flex-wrap: nowrap; }
+  .inventory-page .inventory-data-table .entity-actions > .ant-btn { height: 34px; min-height: 34px; padding-inline: 10px; font-size: 13px; }
+  .inventory-page .inventory-data-table .entity-actions > .icon-button { width: 34px; min-width: 34px; padding: 0; }
+  .inventory-page .inventory-data-table .record-name.ant-btn { min-height: 34px; padding: 0; font-size: 14px; }
+  .inventory-page .inventory-data-table .entity-balance, .inventory-page .inventory-data-table .entity-measure { font-size: 14px; }
+  .inventory-page .inventory-data-table .article-icon { width: 32px; height: 32px; border-radius: 8px; }
+  .inventory-page .inventory-data-table .article-icon svg { width: 20px; height: 20px; }
+  .inventory-page .inventory-data-table .movement-date { font-size: 13px; }
+  /* Sales history stays clickable but becomes a dense, aligned desktop list. */
+  .sales-page .ledger-history-list .ledger-history-item.ant-list-item { margin-bottom: 0; }
+  .sales-page .ledger-history-record { min-height: 52px; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--app-line); border-radius: 0; }
+  .sales-page .ledger-history-record:hover { background: var(--app-surface-2); }
+  .sales-page .ledger-history-record-main { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(120px, auto) auto; align-items: center; gap: 16px; }
+  .sales-page .ledger-history-record-main > strong { font-size: 15px; }
+  .sales-page .ledger-history-record-main > time { justify-self: end; }
+}

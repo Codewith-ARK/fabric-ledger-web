@@ -1,0 +1,36 @@
+/* First-run setup is separate from the normal app shell. */
+.onboarding-shell { min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); background:var(--app-bg); }
+.onboarding-card.ant-card { width:100%; max-width:540px; min-width:0; border-radius:20px; }
+.onboarding-card > .ant-card-body { padding:28px; }
+.onboarding-brand { display:flex; align-items:center; gap:10px; margin-bottom:26px; color:var(--app-ink); }
+.onboarding-brand img { border-radius:10px; flex:none; }
+.onboarding-brand strong { font-size:16px; flex:1; }
+.onboarding-brand .ant-btn { color:var(--app-muted); padding-inline:8px; }
+.onboarding-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:30px; }
+.onboarding-step { display:flex; align-items:center; gap:6px; border-bottom:3px solid var(--app-line); padding-bottom:10px; color:var(--app-muted); font-size:12px; font-weight:600; min-width:0; }
+.onboarding-step[aria-current='step'], .onboarding-step[data-complete='true'] { border-color:var(--app-primary); color:var(--app-primary); }
+.onboarding-step-dot { display:grid; place-items:center; width:24px; height:24px; flex:0 0 24px; border-radius:50%; background:var(--app-surface-2); }
+.onboarding-content { display:grid; gap:20px; min-width:0; }
+.onboarding-heading { display:grid; gap:6px; }
+.onboarding-heading h1 { font-size:clamp(24px,4vw,30px); margin:0; line-height:1.2; letter-spacing:-.025em; color:var(--app-ink); }
+.onboarding-heading p { color:var(--app-muted); margin:0; line-height:1.6; }
+.onboarding-currency { display:flex; justify-content:space-between; padding:13px 0; border-top:1px solid var(--app-line); margin-bottom:18px; color:var(--app-muted); }
+.onboarding-currency strong { color:var(--app-ink); }
+.onboarding-themes.ant-radio-group { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.onboarding-theme-option.ant-radio-wrapper { margin:0; min-width:0; min-height:96px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; border:1px solid var(--app-line); border-radius:12px; background:var(--app-surface-2); padding:12px 6px; }
+.onboarding-theme-option.ant-radio-wrapper-checked { border-color:var(--app-primary); background:var(--app-primary-soft); }
+.onboarding-theme-option > span:last-child { display:grid; place-items:center; gap:6px; padding:0; }
+.onboarding-theme-icon { font-size:22px; color:var(--app-primary); }
+.onboarding-card-options .dashboard-setting-row { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:43px; border-bottom:1px solid var(--app-line); }
+.onboarding-card-options .dashboard-setting-row:last-child { border-bottom:0; }
+.onboarding-order { display:grid; gap:8px; }
+.onboarding-order .ant-radio-group { display:flex; flex-wrap:wrap; gap:8px; }
+.onboarding-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.onboarding-actions > .ant-btn-primary { flex:1; }
+@media (max-width:599px) {
+ .onboarding-shell { align-items:flex-start; padding:0; background:var(--app-surface); }
+ .onboarding-card.ant-card { max-width:none; min-height:100dvh; border:0; border-radius:0; }
+ .onboarding-card > .ant-card-body { padding:max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+ .onboarding-card input.ant-input { font-size:16px; }
+}
+@media (max-width:360px) { .onboarding-step { flex-direction:column; align-items:flex-start; gap:4px; } }

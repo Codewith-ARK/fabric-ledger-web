@@ -51,7 +51,7 @@ export function InventoryPage() {
   const hasTemplate = data.templates.some(t => t.isActive && data.rows.some(r => r.isActive && r.id === t.inventoryItemId));
   function newFabric() { setEditor({ kind: 'stock-create', id: crypto.randomUUID(), unit }); }
   function newArticle() { setEditor({ kind: 'template-create', id: crypto.randomUUID(), unit }); }
-  return <div className="page-stack">
+  return <div className="page-stack inventory-page">
     <PageHeading title="Inventory" description="Manage your fabric, articles and stock history." />
     {setup && <Alert type="info" showIcon message={!hasActiveStock ? 'Add your first fabric stock' : hasTemplate ? 'Ready to record your first sale' : 'Your fabric is ready. Add articles if you sell fixed-length pieces.'} action={hasActiveStock ? <div className="setup-actions">{!hasTemplate && tab !== 'templates' && <Button onClick={() => setQuery({ tab: 'templates', stock: null })}>Configure articles</Button>}<Button type="primary" onClick={() => navigate(ROUTES.sales + '?new=1' + (!hasTemplate ? '&mode=fabric' : ''))}>Record sale</Button></div> : undefined} />}
     <Card className="surface-card inventory-card">

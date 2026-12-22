@@ -15,16 +15,19 @@ async function businessScope(tx: DatabaseTransaction, businessId: string) {
   await tx.execute(sql`select set_config('fabric.business_id', ${businessId}, true)`);
 }
 export async function bootstrap(ownerId: string, input: unknown) {
-  const {deviceId,backup,dashboard,recover}=bootstrapSchema.parse(input);
+  const {deviceId,backup,dashboard,recover,automatic}=bootstrapSchema.parse(input);
   return getDatabase().transaction(async tx => {
     await ownerScope(tx,ownerId);
     // Owner uniqueness serializes initial claims. Existing business is never overwritten.
     const existing=(await tx.select().from(businesses).where(eq(businesses.ownerId,ownerId)).for('update'))[0];
     const parsed=parseBackup(backup);
+    const empty = Object.values(parsed.data).every(rows => rows.length === 0);
+    // Automatic initialization uses an empty local ledger. Never overwrite legacy data.
+    if (automatic && !empty) throw new SyncConflict('Existing local records must be migrated explicitly.');
     const initialDigest=createHash('sha256').update(JSON.stringify({data:parsed.data,dashboard})).digest('hex');
     if(existing) {
-      if(recover) {
-        if(Object.values(parsed.data).some(rows=>rows.length)) throw new SyncConflict('Recover only onto an empty ledger. Export the records on this device first.');
+      if(recover || automatic) {
+        if(!empty) throw new SyncConflict('Recover only onto an empty ledger. Export the records on this device first.');
         await businessScope(tx,existing.id);
         const data=await readSnapshot(tx,existing.id);
         const recovered=parseBackup({format:'fabric-ledger',version:2,exportedAt:new Date().toISOString(),data});
@@ -35,12 +38,12 @@ export async function bootstrap(ownerId: string, input: unknown) {
       if(existing.initialDigest!==initialDigest || existing.sequence!==0) throw new SyncConflict('The original import differs from the local records. Export a backup before requesting support.');
       return {sequence:existing.sequence};
     }
-    if(recover) throw new SyncConflict('There are no cloud records for this account yet.');
+    if(recover && !automatic) throw new SyncConflict('There are no cloud records for this account yet.');
     const businessId=crypto.randomUUID();
     await tx.insert(businesses).values({id:businessId,ownerId,deviceId,dashboard,initialDigest});
     await businessScope(tx,businessId);
-    await replaceSnapshot(tx,businessId,parsed.data);
-    return {sequence:0};
+    if (!empty) await replaceSnapshot(tx,businessId,parsed.data);
+    return automatic ? {sequence:0,backup:parsed,dashboard} : {sequence:0};
   });
 }
 async function execute(tx: DatabaseTransaction,businessId: string,op: Operation) {

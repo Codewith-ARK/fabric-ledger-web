@@ -7,6 +7,7 @@ import 'antd/dist/reset.css';
 import '@fontsource-variable/inter';
 import './app/styles.css';
 import './app/styles/refinement.css';
+import './app/styles/density.css';
 
 const router = createBrowserRouter([{ path: '/*', element: <AuthGate><App /></AuthGate> }]);
 const root = document.getElementById('root');

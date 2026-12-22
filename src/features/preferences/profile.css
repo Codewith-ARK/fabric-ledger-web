@@ -1,0 +1,74 @@
+/* Profile categories. Use shared Ant Design and Fabric Ledger theme tokens. */
+.profile-page .profile-categories {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.profile-page .profile-category { min-width: 0; display: grid; gap: 8px; }
+.profile-page .profile-category > h2 {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  color: var(--app-muted);
+  margin: 0 4px;
+}
+.profile-page .profile-options-card > .ant-card-body { padding: 4px 8px; }
+.profile-page .profile-option.ant-btn {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 66px;
+  padding: 12px 10px;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: start;
+  color: var(--app-ink);
+  border-radius: 10px;
+}
+.profile-page .profile-option.ant-btn + .profile-option.ant-btn { border-top: 1px solid var(--app-line); }
+.profile-page .profile-option.ant-btn:not(:disabled):hover,
+.profile-page .profile-option.ant-btn:not(:disabled):active { transform: none; background: var(--app-surface-2); }
+.profile-page .profile-option-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border: 1px solid var(--app-line);
+  border-radius: 10px;
+  background: var(--app-surface-2);
+  color: var(--app-ink-2);
+  font-size: 17px;
+}
+.profile-page .profile-option-copy { display: grid; gap: 3px; flex: 1; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.profile-page .profile-option-title { font-weight: 600; font-size: 14px; }
+.profile-page .profile-option-description { color: var(--app-muted); font-size: 12.5px; font-weight: 400; }
+.profile-page .profile-option-chevron { flex: none; color: var(--app-muted); font-size: 12px; }
+.profile-page .profile-identity-copy { overflow-wrap: anywhere; }
+.profile-page .profile-back.ant-btn { align-self: flex-start; min-height: var(--app-touch); padding-inline: 8px; color: var(--app-ink-2); }
+.profile-page .profile-detail-card, .profile-page .backup-anchor { width: 100%; max-width: 680px; }
+.profile-page .profile-account-title { font-size: 15px; margin: 0 0 8px; font-weight: 650; }
+.profile-page .profile-currency { margin-bottom: 20px; }
+.profile-install-guide { display: grid; gap: 12px; color: var(--app-ink); }
+.profile-install-guide p { margin: 0; overflow-wrap: anywhere; }
+.profile-install-intro { display: flex; align-items: center; gap: 12px; }
+.profile-install-intro > .anticon { font-size: 26px; color: var(--app-primary); flex: none; }
+.profile-install-guide ol { margin: 0; padding-inline-start: 22px; line-height: 1.6; }
+.profile-install-guide li + li { margin-top: 8px; }
+.profile-install-note { border-top: 1px solid var(--app-line); padding-top: 12px; font-size: 13px; color: var(--app-muted); }
+/* A single reading column for both overview and detail pages. */
+.profile-page.profile-overview, .profile-page.profile-detail-page {
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+}
+.profile-page .profile-detail-card, .profile-page .backup-anchor { max-width: none; }
+.profile-page .profile-categories { gap: 16px; }
+@media (min-width: 768px) {
+  .profile-page { gap: 18px; }
+  .profile-page .profile-option.ant-btn { min-height: 60px; padding-block: 10px; }
+}

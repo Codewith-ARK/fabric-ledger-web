@@ -30,7 +30,8 @@
     "functions",
     "neon.ts",
     "drizzle.config.ts",
-    "vite.config.ts"
+    "vite.config.ts",
+    "api"
   ],
   "exclude": [
     "node_modules",

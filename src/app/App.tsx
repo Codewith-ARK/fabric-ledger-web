@@ -13,6 +13,8 @@ import { PreferencesPage } from '../features/preferences/PreferencesPage';
 import { PwaStatus } from '../infrastructure/pwa/PwaStatus';
 import { SyncProblem } from '../infrastructure/sync/SyncProblem';
 import { buildTheme } from './theme';
+import { Onboarding } from '../features/onboarding/Onboarding';
+import type { PreferencesInput } from '../features/preferences/domain';
 import { useVisualViewport } from '../shared/useVisualViewport';
 
 export function App() {
@@ -28,7 +30,8 @@ export function App() {
     media.addEventListener('change', change); return () => media.removeEventListener('change', change);
   }, []);
   const preferences = query?.preferences;
-  const selectedTheme = preferences?.theme ?? 'SYSTEM';
+  const [setupTheme, setSetupTheme] = useState<PreferencesInput['theme']>('SYSTEM');
+  const selectedTheme = preferences?.theme ?? setupTheme;
   const dark = selectedTheme === 'DARK' || (selectedTheme === 'SYSTEM' && systemDark);
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -39,6 +42,7 @@ export function App() {
   return <ConfigProvider theme={buildTheme(dark)}><AntApp><PreferencesContext.Provider value={preferences}>
     {!query ? <div className="startup"><div className="startup-mark"><img src="/icons/icon.svg" alt="" width={44} height={44}/></div><Spin size="large"/><span>Opening your local ledger…</span></div>
       : query.error ? <Result status="error" title="Local database unavailable" subTitle="Check browser storage permissions. Data has not been reset." extra={<Button type="primary" onClick={() => window.location.reload()}>Retry</Button>} />
+      : !preferences ? <Onboarding onThemeChange={setSetupTheme}/>
       : <Shell><PwaStatus/><SyncProblem/>
 
         <Routes><Route path={ROUTES.dashboard} element={<DashboardPage/>}/><Route path={ROUTES.inventory} element={<InventoryPage/>}/><Route path={ROUTES.sales} element={<SalesPage/>}/><Route path={ROUTES.preferences} element={<PreferencesPage/>}/><Route path="*" element={<Navigate to={ROUTES.dashboard} replace/>}/></Routes>

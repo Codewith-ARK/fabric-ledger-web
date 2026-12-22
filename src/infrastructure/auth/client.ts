@@ -2,10 +2,11 @@ import { createAuthClient } from '@neon/auth';
 import { BetterAuthReactAdapter } from '@neon/auth/react/adapters';
 import type { DashboardPreferences } from '../../features/dashboard/domain/dashboardPreferences';
 
-const url = import.meta.env.VITE_NEON_AUTH_URL as string | undefined;
+const upstreamConfigured = !!import.meta.env.VITE_NEON_AUTH_URL;
+const url = window.location.origin + '/api/auth';
 const apiUrl = import.meta.env.VITE_API_BASE_URL as string | undefined;
 
-export const configured = !!url && !!apiUrl;
+export const configured = upstreamConfigured && !!apiUrl;
 
 // Preserve the specific adapter type, not the generic factory's return type.
 const reactAdapter = BetterAuthReactAdapter();
@@ -16,7 +17,7 @@ function createClient(authUrl: string) {
 let client: ReturnType<typeof createClient> | undefined;
 
 export function authClient() {
-  if (!url) throw new Error('VITE_NEON_AUTH_URL is missing.');
+  if (!upstreamConfigured) throw new Error('VITE_NEON_AUTH_URL is missing.');
   return (client ??= createClient(url));
 }
 
@@ -36,16 +37,13 @@ export async function getIdentity() {
 
   if (!data?.user?.id) return undefined;
 
-  if (!url) {
-    throw new Error('VITE_NEON_AUTH_URL is missing.');
-  }
-
   const response = await fetch(
     `${url.replace(/\/$/, '')}/token`,
     {
       method: 'GET',
       credentials: 'include',
       cache: 'no-store',
+      signal: AbortSignal.timeout(30_000),
     }
   );
 

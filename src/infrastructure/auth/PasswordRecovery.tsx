@@ -15,10 +15,10 @@ export function PasswordRecovery({token,online,onBack}:{token:string|null;online
   }
   return <><h2>{token?'Choose a new password':'Reset your password'}</h2>
     {error&&<Alert type="error" showIcon message={error} style={{marginBottom:12}}/>}
-    {sent?<Alert type="success" message={token?'Password updated. Sign in again.':'If the account exists, a reset link will be sent.'}/>:<Form layout="vertical" onFinish={submit} disabled={!online||busy}>
+    {sent?<Alert type="success" message={token?'Password updated. Sign in again.':'If the account exists, a reset link will be sent.'}/>:<Form className="auth-form" layout="vertical" onFinish={submit} disabled={!online||busy}>
       {token?<Form.Item name="password" label="New password" rules={[{required:true,min:8}]}><Input.Password autoComplete="new-password"/></Form.Item>:<Form.Item name="email" label="Email" rules={[{required:true,type:'email'}]}><Input autoComplete="email"/></Form.Item>}
-      <Button type="primary" htmlType="submit" loading={busy} block>{token?'Update password':'Send reset link'}</Button>
+      <Button type="primary" htmlType="submit" size="large" loading={busy} block>{token?'Update password':'Send reset link'}</Button>
     </Form>}
-    <Button type="link" block disabled={busy} onClick={onBack}>Back to sign in</Button>
+    <div className="auth-switch"><Button type="link" disabled={busy} onClick={onBack}>Back to sign in</Button></div>
   </>;
 }

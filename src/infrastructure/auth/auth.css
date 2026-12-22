@@ -1,0 +1,32 @@
+/* One consistent auth shell for sign-in, signup, recovery and initialization. */
+.startup.auth-startup { grid-template-columns:minmax(0,1fr); justify-items:center; align-content:center; }
+.auth-startup .auth-card.ant-card { width:min(100%,440px); max-width:440px; min-width:0; border-radius:20px; text-align:start; }
+.auth-card > .ant-card-head { padding-inline:28px; }
+.auth-card > .ant-card-body { padding:28px; display:flex; flex-direction:column; gap:12px; }
+.auth-brand { display:flex; align-items:center; gap:10px; }
+.auth-brand img { border-radius:9px; flex:none; }
+.auth-brand strong { font-size:16px; font-weight:650; }
+.auth-card h2 { font-size:26px; letter-spacing:-.025em; line-height:1.25; color:var(--app-ink); margin:0; }
+.auth-card p { color:var(--app-muted); line-height:1.6; margin:0 0 4px; }
+.auth-card .ant-alert { margin:0 !important; }
+.auth-card .auth-form { margin-top:6px; }
+.auth-card .auth-form .ant-form-item { margin-bottom:18px; }
+.auth-card .auth-form .ant-input, .auth-card .auth-form .ant-input-affix-wrapper { min-height:46px; font-size:16px; }
+.auth-card .auth-form .ant-input-affix-wrapper > .ant-input { min-height:0; }
+.auth-card input:-webkit-autofill { -webkit-text-fill-color:var(--app-ink); box-shadow:0 0 0 1000px var(--app-surface) inset; caret-color:var(--app-ink); }
+.auth-card .auth-forgot { display:flex; justify-content:flex-end; margin:-6px 0 12px; }
+.auth-card .auth-forgot .ant-btn { padding-inline:0; }
+.auth-card .auth-switch { margin-top:6px; border-top:1px solid var(--app-line); padding-top:14px; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:2px 6px; color:var(--app-muted); text-align:center; }
+.auth-card .auth-switch .ant-btn { padding-inline:4px; color:var(--app-primary); font-weight:600; }
+.auth-card .ant-btn-link:not(:disabled):hover, .auth-card .ant-btn-text:not(:disabled):hover { transform:none; }
+@media (min-width:600px) {
+ .auth-card--credentials > .ant-card-body { min-height:485px; }
+ .auth-card--credentials .auth-switch { margin-top:auto; }
+}
+@media (max-width:599px) {
+ .startup.auth-startup { padding:0; align-content:start; background:var(--app-surface); }
+ .auth-startup .auth-card.ant-card { width:100%; max-width:none; min-height:100dvh; border:0; border-radius:0; }
+ .auth-card > .ant-card-head { padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left)); }
+ .auth-card > .ant-card-body { padding:28px max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left)); }
+ .auth-card h2 { font-size:28px; }
+}
